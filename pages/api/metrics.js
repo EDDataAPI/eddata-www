@@ -54,6 +54,7 @@ eddata_www_memory_rss_bytes ${memoryUsage.rss}
 eddata_www_memory_external_bytes ${memoryUsage.external}
 `.trim()
 
+  res.setHeader('Cache-Control', 'no-store')
   res.setHeader('Content-Type', 'text/plain; version=0.0.4')
   res.status(200).send(metrics)
 }

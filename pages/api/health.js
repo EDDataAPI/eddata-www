@@ -19,6 +19,7 @@ export default function handler(req, res) {
   }
 
   const responseTime = Date.now() - startTime
+  res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Response-Time', `${responseTime}ms`)
   res.status(200).json(healthData)
 }

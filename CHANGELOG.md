@@ -14,7 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded Next.js to `^16.5.3`, React to `^19.3.1`, `@react-three/fiber` to `^9.8.2`, and all minor/patch dependencies.
 
 ### Security
-- Resolved critical Next.js, PostCSS, Sharp, and transitive vulnerabilities via dependency upgrades and `npm audit fix`.
+- Fixed critical SSRF and allowlist-bypass vulnerability in `pages/api/proxy/[...path].js` (removed `'/'` empty-prefix bypass, added path-traversal & same-origin validation, 10s timeout, and strict domain CORS).
+- Added strict Web Vitals input validation and `Cache-Control: no-store` to `pages/api/analytics.js`, `/api/health`, `/api/status`, and `/api/metrics`.
+- Resolved critical Next.js, PostCSS, Sharp, Sentry, and transitive vulnerabilities via dependency upgrades (`@sentry/nextjs@^11.29.0`, `web-vitals@^6.2.3`, `@types/node@^26.6.12`, `@types/react@^19.3.4`, `@commitlint/*@^21.3.0`, `@testing-library/jest-dom@^8.0.0`).
 
 ### Removed
 - Removed Cloudflare Insights from CSP and Cloudflare cache purge job from CI workflow.

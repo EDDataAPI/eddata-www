@@ -44,6 +44,8 @@ module.exports = [
         URL: 'readonly',
         Response: 'readonly',
         Request: 'readonly',
+        AbortSignal: 'readonly',
+        AbortController: 'readonly',
         // Node.js globals
         process: 'readonly',
         __dirname: 'readonly',
