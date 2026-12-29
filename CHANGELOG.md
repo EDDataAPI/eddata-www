@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.2.0)
+- Replaced manual Prometheus text formatting in `pages/api/metrics.js` with `@prometheus-io/client` (`Registry`, `Counter`, `collectDefaultMetrics`).
+- Replaced custom `console` timestamp monkey-patching in `lib/logger.js` with `pino` structured logging.
+- Replaced vendored 1,212-line `lib/sfxr.js` with the maintained `jsfxr` package in `lib/sounds.js` and removed legacy ESLint overrides.
+
 ### Changed
 - Switched domain, sitemap, Traefik rules, and CSP `connect-src` to `eddata.app`.
 - Migrated `Dockerfile` to Debian 13 (`node:26-trixie-slim`) with `NODE_OPTIONS="--max-old-space-size=512"` for 8GB RAM servers.

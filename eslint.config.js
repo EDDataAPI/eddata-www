@@ -93,20 +93,5 @@ module.exports = [
     rules: {
       'no-console': 'off'
     }
-  },
-  {
-    // Legacy SFXR library exceptions
-    files: ['lib/sfxr.js'],
-    rules: {
-      'no-unused-vars': 'off',
-      'no-undef': 'off',
-      'object-shorthand': 'off',
-      'prefer-template': 'off',
-      'no-var': 'off',
-      'no-redeclare': 'off',
-      'no-prototype-builtins': 'off',
-      eqeqeq: 'off',
-      curly: 'off'
-    }
   }
 ]
