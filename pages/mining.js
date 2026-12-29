@@ -61,6 +61,7 @@ function MiningPage() {
   const [commodity, setCommodity] = useState('platinum')
   const [systemName, setSystemName] = useState('Sol')
   const [maxDistance, setMaxDistance] = useState(150)
+  const [maxSellDistance, setMaxSellDistance] = useState('')
   const [ringClass, setRingClass] = useState('')
   const [reserveLevel, setReserveLevel] = useState('Pristine')
   const [minCount, setMinCount] = useState(1)
@@ -95,6 +96,9 @@ function MiningPage() {
       if (systemName.trim()) {
         qs.set('systemName', systemName.trim())
         qs.set('maxDistance', String(maxDistance || 150))
+        if (maxSellDistance !== '') {
+          qs.set('maxSellDistance', String(maxSellDistance))
+        }
       }
       if (ringClass) {
         qs.set('ringClass', ringClass)
@@ -120,7 +124,15 @@ function MiningPage() {
     } finally {
       setLoading(false)
     }
-  }, [commodity, systemName, maxDistance, ringClass, reserveLevel, minCount])
+  }, [
+    commodity,
+    systemName,
+    maxDistance,
+    maxSellDistance,
+    ringClass,
+    reserveLevel,
+    minCount
+  ])
 
   useEffect(() => {
     fetchHotspots()
@@ -196,7 +208,7 @@ function MiningPage() {
 
           <div>
             <label htmlFor='mining-distance' className='text-uppercase'>
-              Max Distance (Ly)
+              Max Ring Distance (Ly)
             </label>
             <input
               id='mining-distance'
@@ -205,6 +217,22 @@ function MiningPage() {
               max={2000}
               value={maxDistance}
               onChange={e => setMaxDistance(Number(e.target.value) || 150)}
+              style={{ width: '100%' }}
+            />
+          </div>
+
+          <div>
+            <label htmlFor='mining-sell-distance' className='text-uppercase'>
+              Max Sell Distance (Ly)
+            </label>
+            <input
+              id='mining-sell-distance'
+              type='number'
+              min={0}
+              max={2000}
+              value={maxSellDistance}
+              onChange={e => setMaxSellDistance(e.target.value)}
+              placeholder='Same as ring (0 = galaxy)'
               style={{ width: '100%' }}
             />
           </div>

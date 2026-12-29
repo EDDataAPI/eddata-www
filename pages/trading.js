@@ -18,12 +18,42 @@ function Trading() {
   const [, setNavigationPath] = useContext(NavigationContext)
   const [commodityTicker, setCommodityTicker] = useState()
   const [loading, setLoading] = useState(true)
+  const [loopSystem, setLoopSystem] = useState('Sol')
+  const [maxHop, setMaxHop] = useState(40)
+  const [minPad, setMinPad] = useState(3)
+  const [loops, setLoops] = useState([])
+  const [loopsLoading, setLoopsLoading] = useState(false)
+
+  const fetchLoops = async () => {
+    setLoopsLoading(true)
+    try {
+      const qs = new URLSearchParams({
+        maxHopDistance: String(maxHop || 40),
+        minLandingPadSize: String(minPad || 3),
+        limit: '10'
+      })
+      if (loopSystem.trim()) {
+        qs.set('systemName', loopSystem.trim())
+        qs.set('maxDistance', '150')
+      }
+      const res = await fetch(`${API_BASE_URL}/v2/trade/loops?${qs.toString()}`)
+      if (res.ok) {
+        const json = await res.json()
+        setLoops(Array.isArray(json.results) ? json.results : [])
+      }
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setLoopsLoading(false)
+    }
+  }
 
   useEffect(() => {
     setNavigationPath([
       { name: 'Home', path: '/', icon: 'icarus-terminal-home' },
       { name: 'Trading', path: '/trading', icon: 'icarus-terminal-cargo' }
     ])
+    fetchLoops()
     ;(async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/v2/news/commodities`)
@@ -53,6 +83,128 @@ function Trading() {
             <i className='icon icarus-terminal-cargo' />
             Trading Dashboard
           </h1>
+        </div>
+
+        <div style={{ marginBottom: '2rem' }}>
+          <div className='heading--with-underline'>
+            <h2 className='text-uppercase'>Best A↔B Round-Trip Trade Loops</h2>
+          </div>
+          <form
+            onSubmit={e => {
+              e.preventDefault()
+              fetchLoops()
+            }}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+              gap: '0.75rem',
+              marginBottom: '1rem',
+              alignItems: 'end'
+            }}
+          >
+            <div>
+              <label htmlFor='loop-system' className='text-uppercase'>
+                Reference System
+              </label>
+              <input
+                id='loop-system'
+                type='text'
+                value={loopSystem}
+                onChange={e => setLoopSystem(e.target.value)}
+                placeholder='e.g. Sol (empty = Galaxy)'
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div>
+              <label htmlFor='loop-hop' className='text-uppercase'>
+                Max Hop (Ly)
+              </label>
+              <input
+                id='loop-hop'
+                type='number'
+                min={5}
+                max={200}
+                value={maxHop}
+                onChange={e => setMaxHop(Number(e.target.value) || 40)}
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div>
+              <label htmlFor='loop-pad' className='text-uppercase'>
+                Min Pad Size
+              </label>
+              <select
+                id='loop-pad'
+                value={minPad}
+                onChange={e => setMinPad(Number(e.target.value))}
+                style={{ width: '100%' }}
+              >
+                <option value={3}>Large (L)</option>
+                <option value={2}>Medium (M+)</option>
+                <option value={1}>Small (S+)</option>
+              </select>
+            </div>
+            <div>
+              <button
+                type='submit'
+                className='button'
+                style={{ width: '100%' }}
+              >
+                {loopsLoading ? 'Searching…' : 'Find Trade Loops'}
+              </button>
+            </div>
+          </form>
+
+          {loops.length > 0 && (
+            <table className='table--animated' style={{ width: '100%' }}>
+              <thead>
+                <tr>
+                  <th>Station A ↔ Station B</th>
+                  <th>Leg 1 (A → B)</th>
+                  <th>Leg 2 (B → A)</th>
+                  <th style={{ textAlign: 'right' }}>Hop</th>
+                  <th style={{ textAlign: 'right' }}>Total Profit / T</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loops.map((loop, idx) => (
+                  <tr
+                    key={`${loop.leg1.from.marketId}-${loop.leg1.to.marketId}-${idx}`}
+                  >
+                    <td>
+                      <strong>{loop.leg1.from.stationName}</strong> (
+                      <Link
+                        href={`/system/${encodeURIComponent(loop.leg1.from.systemName)}`}
+                      >
+                        {loop.leg1.from.systemName}
+                      </Link>
+                      ) ↔ <strong>{loop.leg1.to.stationName}</strong> (
+                      <Link
+                        href={`/system/${encodeURIComponent(loop.leg1.to.systemName)}`}
+                      >
+                        {loop.leg1.to.systemName}
+                      </Link>
+                      )
+                    </td>
+                    <td>
+                      {formatCommodityName(loop.leg1.commodityName)} (+
+                      {Number(loop.leg1.profitPerTon).toLocaleString()} CR)
+                    </td>
+                    <td>
+                      {formatCommodityName(loop.leg2.commodityName)} (+
+                      {Number(loop.leg2.profitPerTon).toLocaleString()} CR)
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      {loop.hopDistance} Ly
+                    </td>
+                    <td style={{ textAlign: 'right', fontWeight: 'bold' }}>
+                      +{Number(loop.totalProfitPerTon).toLocaleString()} CR
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         {loading && (

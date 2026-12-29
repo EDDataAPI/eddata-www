@@ -9,6 +9,7 @@ import SystemList from 'components/system/system-list'
 import SystemTrade from 'components/system/system-trade'
 import SystemServices from 'components/system/system-services'
 import SystemNearby from 'components/system/system-nearby'
+import SystemRings from 'components/system/system-rings'
 import getSystemExports from 'lib/system-exports'
 import getSystemImports from 'lib/system-imports'
 import listOfCommodities from 'lib/commodities/commodities.json'
@@ -45,7 +46,15 @@ function System() {
   const [inspector, setInspector] = useState()
   const [title, setTitle] = useState('')
 
-  const views = ['', 'list', 'exports', 'imports', 'services', 'nearby']
+  const views = [
+    '',
+    'list',
+    'exports',
+    'imports',
+    'services',
+    'nearby',
+    'rings'
+  ]
 
   // Helper to parse slug from router query
   const getSystemIdentifierAndView = () => {
@@ -429,6 +438,12 @@ function System() {
           icon: 'icarus-terminal-route',
           url: system ? `${systemViewBaseUrl}/nearby` : '',
           active: views[activeViewIndex] === 'nearby'
+        },
+        {
+          name: 'Rings & Mining',
+          icon: 'icarus-terminal-planet-ringed',
+          url: system ? `${systemViewBaseUrl}/rings` : '',
+          active: views[activeViewIndex] === 'rings'
         }
       ]}
       inspector={inspector}
@@ -495,6 +510,9 @@ function System() {
           )}
           {views[activeViewIndex] === 'nearby' && (
             <SystemNearby system={system} nearbySystems={nearbySystems} />
+          )}
+          {views[activeViewIndex] === 'rings' && (
+            <SystemRings system={system} />
           )}
         </>
       )}

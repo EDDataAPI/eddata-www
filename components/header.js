@@ -466,6 +466,15 @@ function Header() {
             <i className='icon icarus-terminal-planet-ringed' />
           </button>
         </Link>
+        <Link href='/shipyard' className='--no-hover is-hidden-mobile'>
+          <button
+            aria-label='Shipyard & Outfitting'
+            title='Shipyard & Outfitting Finder'
+            className='button'
+          >
+            <i className='icon icarus-terminal-ship' />
+          </button>
+        </Link>
         <Link href='/status' className='--no-hover is-hidden-mobile'>
           <button
             aria-label='System Status'
@@ -546,6 +555,12 @@ function Header() {
             <button aria-label='Mining' className='header__menu-item'>
               <i className='icon icarus-terminal-planet-ringed' />
               Mining
+            </button>
+          </Link>
+          <Link href='/shipyard' className='--no-hover'>
+            <button aria-label='Shipyard' className='header__menu-item'>
+              <i className='icon icarus-terminal-ship' />
+              Shipyard
             </button>
           </Link>
           <button
