@@ -199,10 +199,34 @@ export default function ApiDocsPage() {
             <i className='icon icarus-terminal-table-inspector' />
             API Documentation
           </h1>
-          <button onClick={loadEndpoints} disabled={loading} className='button'>
-            <i className='icarus-terminal-refresh' />
-            <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'nowrap' }}>
+            <a
+              href={`${baseUrl}/openapi.json`}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='button'
+            >
+              <i className='icarus-terminal-download' />
+              <span>OpenAPI 3.1 JSON</span>
+            </a>
+            <a
+              href={`${baseUrl}/openapi.yaml`}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='button'
+            >
+              <i className='icarus-terminal-download' />
+              <span>OpenAPI 3.1 YAML</span>
+            </a>
+            <button
+              onClick={loadEndpoints}
+              disabled={loading}
+              className='button'
+            >
+              <i className='icarus-terminal-refresh' />
+              <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Base URL & Summary HUD Strip */}

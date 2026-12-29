@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.3.4)
+- Added direct `OpenAPI 3.1 JSON` and `OpenAPI 3.1 YAML` buttons on `/api-docs` linking to `https://api.eddata.app/openapi.json` and `/openapi.yaml`.
+
 ### Fixed (1.3.3)
 - Removed the `max-width: 45rem` cap on `.heading--with-underline` so `/about` and all full-width HUD pages span the entire viewport width cleanly.
 
