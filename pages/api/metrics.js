@@ -43,13 +43,30 @@ export function trackError() {
   getMetricsStore().errorsCounter.inc()
 }
 
+function isPrivateIp(ip) {
+  if (!ip) return false
+  const clean = ip.replace(/^::ffff:/, '').trim()
+  return (
+    clean === '127.0.0.1' ||
+    clean === '::1' ||
+    clean.startsWith('10.') ||
+    clean.startsWith('192.168.') ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(clean)
+  )
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).end()
   }
 
-  // Restrict Prometheus metrics to direct internal Docker network scrapes
-  if (req.headers['x-forwarded-for']) {
+  // Restrict Prometheus metrics to direct internal Docker/private network scrapes
+  const forwarded = req.headers['x-forwarded-for']
+  const clientIp =
+    typeof forwarded === 'string'
+      ? forwarded.split(',')[0].trim()
+      : req.socket?.remoteAddress
+  if (!isPrivateIp(clientIp)) {
     return res.status(403).json({ error: 'Forbidden' })
   }
 

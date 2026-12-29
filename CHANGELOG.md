@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.3.8)
+- Allowed private RFC1918/loopback IPs in `/api/metrics` so internal Docker Prometheus scrapes succeed even when Next.js sets `x-forwarded-for` to the container IP, while still returning `403 Forbidden` for public external traffic.
+
 ### Security (1.3.7)
 - Restricted `/api/metrics` to internal Docker network scrapes (returns `403 Forbidden` when accessed externally via proxy).
 
