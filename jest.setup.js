@@ -2,7 +2,17 @@
 import '@testing-library/jest-dom'
 
 // Mock Next.js router
-jest.mock('next/router', () => require('next-router-mock'))
+jest.mock('next/router', () => ({
+  useRouter: () => ({
+    route: '/',
+    pathname: '/',
+    query: {},
+    asPath: '/',
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn().mockResolvedValue(undefined)
+  })
+}))
 
 // Mock Next.js dynamic imports
 jest.mock('next/dynamic', () => {

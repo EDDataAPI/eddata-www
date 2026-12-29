@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.3.6)
+- Replaced deprecated `@-moz-document url-prefix()` with standard `@supports (-moz-appearance: none)` in `css/index.css` and cleaned empty rule in `css/overrides/firefox.css`.
+- Fixed Jest test suite (`jest.config.js`, `jest.setup.js`, added `@testing-library/dom` devDependency, ignored `/e2e/` Playwright specs and `/.next/` standalone output).
+
 ### Security (1.3.5)
 - Removed the publicly exposed debug page `pages/_test.js` and its sitemap exclusion.
 
