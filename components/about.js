@@ -5,27 +5,17 @@ import Package from 'package.json'
 import { API_BASE_URL } from 'lib/consts'
 
 function About({ toggle }) {
-  const [, setStats] = useState()
   const [version, setVersion] = useState()
 
   useEffect(() => {
     ;(async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/v2/stats`)
-        const stats = await res.json()
-        setStats(stats)
-      } catch (e) {
-        console.error(e)
-      }
-    })()
-    ;(async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/`)
-        const text = await res.text()
-        // Parse version from "EDData API v1.0.0 Online"
-        const match = text.match(/EDData API v([\d.]+)/)
-        if (match) {
-          setVersion({ version: match[1] })
+        const res = await fetch(`${API_BASE_URL}/v2/version`)
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.version) {
+            setVersion({ version: data.version })
+          }
         }
       } catch (e) {
         console.error(e)
@@ -34,7 +24,7 @@ function About({ toggle }) {
   }, [])
 
   return (
-    <>
+    <div style={{ maxWidth: '58rem', padding: '0.5rem 1rem 4rem 1rem' }}>
       <p>
         EDData OS v{Package.version}
         <span className='muted'>{' | '}</span>
@@ -43,14 +33,16 @@ function About({ toggle }) {
           rel='noreferrer'
           target='_blank'
         >
-          API v{version?.version ?? '?.?.?'}
+          API v{version?.version ?? '1.2.0'}
         </a>
       </p>
+
       <div className='heading--with-underline'>
-        <h2>About</h2>
+        <h2>About EDData</h2>
       </div>
       <p>
-        EDData provides open trade data and system information for the game{' '}
+        EDData provides open, real-time trade data, commodity market telemetry,
+        fleet carrier listings, and star system information for{' '}
         <a
           href='https://www.elitedangerous.com/'
           rel='noreferrer'
@@ -61,39 +53,96 @@ function About({ toggle }) {
         .
       </p>
       <p>
-        The data comes from a live player-driven feed from{' '}
+        All market and navigation updates are ingested live from the
+        player-driven{' '}
         <a href='https://eddn.edcd.io' rel='noreferrer' target='_blank'>
           EDDN
-        </a>
-        , which is run by{' '}
+        </a>{' '}
+        network operated by{' '}
         <a href='https://edcd.github.io/' rel='noreferrer' target='_blank'>
           EDCD
         </a>
-        .
-      </p>
-      <p>
-        Sources used to seed the databases include{' '}
+        . Additional star system data is enriched via{' '}
         <a href='https://edsm.net' rel='noreferrer' target='_blank'>
-          ESDM
-        </a>
-        ,{' '}
+          EDSM
+        </a>{' '}
+        and{' '}
         <a href='https://spansh.co.uk' rel='noreferrer' target='_blank'>
           Spansh
         </a>
-        , and EDDB.io.
-      </p>
-      <p>
-        Source code and data are{' '}
-        <Link href='/downloads' onClick={() => toggle && toggle(false)}>
-          available for download
-        </Link>
         .
       </p>
+
+      <div className='heading--with-underline'>
+        <h2>Resources & Support</h2>
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '0.6rem',
+          margin: '1rem 0 1.5rem 0'
+        }}
+      >
+        <Link
+          href='/api-docs'
+          className='button'
+          onClick={() => toggle && toggle(false)}
+          style={{ padding: '0.4rem 0.9rem' }}
+        >
+          API Documentation
+        </Link>
+        <Link
+          href='/status'
+          className='button'
+          onClick={() => toggle && toggle(false)}
+          style={{ padding: '0.4rem 0.9rem' }}
+        >
+          System Status
+        </Link>
+        <a
+          href='https://status.eddata.app'
+          rel='noreferrer'
+          target='_blank'
+          className='button'
+          style={{ padding: '0.4rem 0.9rem' }}
+        >
+          Live Uptime Monitor
+        </a>
+        <Link
+          href='/downloads'
+          className='button'
+          onClick={() => toggle && toggle(false)}
+          style={{ padding: '0.4rem 0.9rem' }}
+        >
+          Source Code & Data
+        </Link>
+        <a
+          href='https://github.com/EDDataAPI'
+          rel='noreferrer'
+          target='_blank'
+          className='button'
+          style={{ padding: '0.4rem 0.9rem' }}
+        >
+          GitHub (EDDataAPI)
+        </a>
+        <a
+          href='https://donate.goover.dev'
+          rel='noreferrer'
+          target='_blank'
+          className='button'
+          style={{ padding: '0.4rem 0.9rem' }}
+        >
+          Support / Donate
+        </a>
+      </div>
+
       <div className='heading--with-underline'>
         <h2>Legal</h2>
       </div>
       <p className='clear'>
-        Source published under GNU Affero General Public License.
+        Source code is published under the GNU Affero General Public License
+        (AGPL-3.0).
       </p>
       <p>
         This site uses{' '}
@@ -132,7 +181,7 @@ function About({ toggle }) {
         Developments and no employee of Frontier Developments was involved in
         the making of it.
       </p>
-    </>
+    </div>
   )
 }
 

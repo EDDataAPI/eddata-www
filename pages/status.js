@@ -5,6 +5,40 @@ import Layout from 'components/layout'
 import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 
+const HUD_CARD_STYLE = {
+  border: '1px solid var(--color-primary-3)',
+  borderTop: '2px solid var(--color-primary-5)',
+  padding: '1.25rem',
+  background: 'rgba(0, 0, 0, 0.4)'
+}
+
+const STAT_TILE_STYLE = {
+  border: '1px solid var(--color-primary-2)',
+  borderLeft: '3px solid var(--color-primary-5)',
+  padding: '1.25rem',
+  background: 'rgba(255, 113, 0, 0.04)'
+}
+
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    return '—'
+  }
+  const days = Math.floor(seconds / 86400)
+  const hours = Math.floor((seconds % 86400) / 3600)
+  const mins = Math.floor((seconds % 3600) / 60)
+  if (days > 0) {
+    return `${days}d ${hours}h ${mins}m`
+  }
+  return `${hours}h ${mins}m`
+}
+
+function formatPercentage(part, whole) {
+  if (!whole || whole === 0 || !part) {
+    return '0.0'
+  }
+  return Math.min(100, (part / whole) * 100).toFixed(1)
+}
+
 export default function StatusPage() {
   const [, setNavigationPath] = useContext(NavigationContext)
   const [localStatus, setLocalStatus] = useState(null)
@@ -13,948 +47,597 @@ export default function StatusPage() {
   const [loading, setLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
 
-  // Helper function to calculate time since update
-  const getTimeSinceUpdate = timestamp => {
-    const now = new Date()
-    const updateTime = new Date(timestamp)
-    const diffMs = now - updateTime
-    const diffMins = Math.floor(diffMs / 60000)
-    const diffHours = Math.floor(diffMins / 60)
-    const diffDays = Math.floor(diffHours / 24)
-
-    if (diffMins < 1) {
-      return 'just now'
-    }
-    if (diffMins < 60) {
-      return `${diffMins}m ago`
-    }
-    if (diffHours < 24) {
-      return `${diffHours}h ago`
-    }
-    return `${diffDays}d ago`
-  }
-
-  // Helper to calculate percentage
-  const getPercentage = (part, whole) => {
-    if (!whole || whole === 0) {
-      return 0
-    }
-    return ((part / whole) * 100).toFixed(1)
-  }
-
-  // Prevent hydration mismatch by only showing content after mount
   useEffect(() => {
     setMounted(true)
-    setNavigationPath([{ name: 'System Status', path: '/status' }])
+    setNavigationPath([
+      { name: 'Home', path: '/', icon: 'icarus-terminal-home' },
+      { name: 'System Status', path: '/status', icon: 'icarus-terminal-signal' }
+    ])
     loadStatusData()
   }, [setNavigationPath])
 
   const loadStatusData = async () => {
     setLoading(true)
+    const performanceStart = performance.now()
 
-    // Track API performance
-    const performanceStart = Date.now()
-
-    // Load local status
     try {
       const localRes = await fetch('/api/status')
       if (localRes.ok) {
         setLocalStatus(await localRes.json())
       } else {
-        setLocalStatus({ error: `Local API error: ${localRes.status}` })
+        setLocalStatus({ error: `Frontend status HTTP ${localRes.status}` })
       }
-    } catch (e) {
-      setLocalStatus({ error: 'Failed to load local status' })
+    } catch {
+      setLocalStatus({ error: 'Failed to load frontend status' })
     }
 
-    // Load comprehensive API status using all available endpoints
     try {
-      // Primary health endpoint with uptime (local)
-      const healthRes = await fetch('/api/health')
-      if (healthRes.ok) {
-        const healthData = await healthRes.json()
-
-        // Get database health and stats
-        const [dbRes, statsRes, versionRes, dbSizeRes] = await Promise.all([
+      const healthStart = performance.now()
+      const [v2HealthRes, dbRes, statsRes, versionRes, dbSizeRes] =
+        await Promise.all([
+          fetch(`${API_BASE_URL}/v2/health`).catch(() => null),
           fetch(`${API_BASE_URL}/api/health/database`).catch(() => null),
           fetch(`${API_BASE_URL}/v2/stats`).catch(() => null),
           fetch(`${API_BASE_URL}/v2/version`).catch(() => null),
           fetch(`${API_BASE_URL}/v2/stats/database/size`).catch(() => null)
         ])
+      const healthMs = Math.round(performance.now() - healthStart)
+      const totalMs = Math.round(performance.now() - performanceStart)
 
-        const dbData = dbRes?.ok ? await dbRes.json() : null
-        const statsData = statsRes?.ok ? await statsRes.json() : null
-        const versionData = versionRes?.ok ? await versionRes.json() : null
-        const dbSizeData = dbSizeRes?.ok ? await dbSizeRes.json() : null
+      const v2HealthData = v2HealthRes?.ok ? await v2HealthRes.json() : null
+      const dbData = dbRes?.ok ? await dbRes.json() : null
+      const statsData = statsRes?.ok ? await statsRes.json() : null
+      const versionData = versionRes?.ok ? await versionRes.json() : null
+      const dbSizeData = dbSizeRes?.ok ? await dbSizeRes.json() : null
 
-        const totalTime = Date.now() - performanceStart
-        setApiPerformance({
-          totalResponseTime: totalTime,
-          healthResponseTime: healthRes.headers.get('X-Response-Time') || 'N/A',
-          lastCheck: new Date().toISOString()
-        })
+      setApiPerformance({
+        totalResponseTime: totalMs,
+        healthResponseTime: `${healthMs}ms`,
+        lastCheck: new Date().toISOString()
+      })
 
+      if (v2HealthData || dbData || statsData) {
         setApiStatus({
           service: 'EDData API',
-          status: healthData.status,
-          version: healthData.version || versionData?.version || '1.0.0',
-          uptime: healthData.uptime,
-          timestamp: healthData.timestamp,
+          status:
+            v2HealthData?.status === 'ok' || dbData?.database?.connected
+              ? 'healthy'
+              : 'degraded',
+          version: versionData?.version || '1.2.0',
+          uptime: v2HealthData?.uptime ?? null,
+          timestamp: v2HealthData?.timestamp || new Date().toISOString(),
           database: dbData?.database || null,
           statistics: statsData || null,
-          databaseSize: dbSizeData?.summary || null,
-          lastUpdated: statsData?.timestamp || null
+          databaseSize: dbSizeData?.summary || null
         })
       } else {
-        // Fallback to v2/health if local health fails
-        const v2HealthRes = await fetch(`${API_BASE_URL}/v2/health`)
-        if (v2HealthRes.ok) {
-          const v2HealthData = await v2HealthRes.json()
-          const totalTime = Date.now() - performanceStart
-          setApiPerformance({
-            totalResponseTime: totalTime,
-            fallbackUsed: true,
-            lastCheck: new Date().toISOString()
-          })
-          setApiStatus({
-            service: 'EDData API',
-            status:
-              v2HealthData.status === 'ok' ? 'healthy' : v2HealthData.status,
-            uptime: v2HealthData.uptime,
-            timestamp: v2HealthData.timestamp
-          })
-        } else {
-          setApiStatus({ error: `API error: ${healthRes.status}` })
-        }
+        setApiStatus({ error: 'EDData API unreachable' })
       }
-    } catch (e) {
+    } catch {
       setApiStatus({ error: 'Failed to load API status' })
     }
 
     setLoading(false)
   }
 
-  // Don't render anything until mounted to prevent hydration mismatch
   if (!mounted) {
     return null
   }
 
-  // Progress bar component
-  const ProgressBar = ({ current, total, color = '#00ff00' }) => {
-    const percentage = (current / total) * 100
-    return (
-      <div
-        style={{
-          width: '100%',
-          height: '6px',
-          background: 'rgba(0,0,0,0.3)',
-          borderRadius: '3px',
-          overflow: 'hidden',
-          marginTop: '0.5rem'
-        }}
-      >
-        <div
-          style={{
-            width: `${percentage}%`,
-            height: '100%',
-            background: color,
-            transition: 'width 0.3s'
-          }}
-        />
-      </div>
-    )
-  }
+  const stats = apiStatus?.statistics || {}
+  const liveDb = apiStatus?.database || {}
+  const systemsCount = Math.max(stats.systems || 0, liveDb.systems || 0)
+  const stationsCount = Math.max(
+    stats.stations?.stations || 0,
+    liveDb.stations || 0
+  )
+  const carriersCount = stats.stations?.carriers || 0
+  const tradeOrdersCount = stats.trade?.orders || 0
+  const marketsCount = stats.trade?.markets || 0
+  const poiCount = stats.pointsOfInterest || 0
 
   return (
-    <Layout>
+    <Layout
+      title='System Status - EDData'
+      description='Live system health, API telemetry, and database statistics for EDData'
+    >
       <Head>
-        <title>System Status • EDData</title>
+        <link rel='canonical' href='https://eddata.app/status' />
       </Head>
 
       <div
-        style={{
-          marginBottom: '2rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}
+        className='fx__fade-in scrollable'
+        style={{ padding: '1rem 1.5rem 4rem 1.5rem', maxWidth: '1400px' }}
       >
-        <h2
-          style={{
-            color: 'white',
-            textTransform: 'uppercase',
-            borderBottom: '2px solid #00ff00',
-            paddingBottom: '0.5rem',
-            display: 'inline-block',
-            margin: 0
-          }}
-        >
-          System Status
-        </h2>
-      </div>
-
-      <div style={{ margin: '2rem 0' }}>
-        <button
-          onClick={loadStatusData}
-          disabled={loading}
-          style={{
-            padding: '0.5rem 1rem',
-            background: 'rgba(255,255,255,0.1)',
-            border: '1px solid rgba(255,255,255,0.2)',
-            color: 'white',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            borderRadius: '4px'
-          }}
-        >
-          {loading ? 'Loading...' : 'Refresh Status'}
-        </button>
-      </div>
-
-      <div
-        style={{
-          display: 'grid',
-          gap: '2rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))'
-        }}
-      >
-        {/* Frontend Status */}
         <div
+          className='heading--with-underline'
           style={{
-            border: `2px solid ${localStatus?.error ? '#ff4444' : '#00ff00'}`,
-            borderRadius: '8px',
-            padding: '1.5rem',
-            background: 'rgba(255,255,255,0.02)'
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '1rem'
           }}
         >
-          <h3 style={{ color: 'white', margin: '0 0 1rem 0' }}>
-            Frontend (eddata-www)
-          </h3>
-
-          {localStatus?.error ? (
-            <div style={{ color: '#ff4444' }}>{localStatus.error}</div>
-          ) : localStatus ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem'
-              }}
+          <h1 className='heading--with-icon' style={{ margin: 0 }}>
+            <i className='icon icarus-terminal-signal' />
+            System Status
+          </h1>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <a
+              href='https://status.eddata.app'
+              target='_blank'
+              rel='noopener noreferrer'
+              className='button'
+              style={{ padding: '0.4rem 1rem' }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Status:</span>
-                <span style={{ color: '#00ff00' }}>Healthy</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Version:</span>
-                <span style={{ color: 'white' }}>{localStatus.version}</span>
-              </div>
-              {localStatus.uptime && (
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <span style={{ color: '#888' }}>Uptime:</span>
-                  <span style={{ color: 'white' }}>
-                    {localStatus.uptime.formatted}
-                  </span>
-                </div>
-              )}
-              {localStatus.environment && (
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <span style={{ color: '#888' }}>Environment:</span>
-                  <span style={{ color: 'white' }}>
-                    {localStatus.environment}
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div style={{ color: '#888' }}>Loading...</div>
-          )}
+              <i
+                className='icarus-terminal-signal'
+                style={{ marginRight: '0.4rem' }}
+              />
+              Live Uptime Monitor
+            </a>
+            <button
+              onClick={loadStatusData}
+              disabled={loading}
+              className='button'
+              style={{ padding: '0.4rem 1rem' }}
+            >
+              <i
+                className='icarus-terminal-refresh'
+                style={{ marginRight: '0.4rem' }}
+              />
+              {loading ? 'Refreshing...' : 'Refresh'}
+            </button>
+          </div>
         </div>
 
-        {/* API Status */}
+        {/* Service Health Cards */}
         <div
           style={{
-            border: `2px solid ${apiStatus?.error ? '#ff4444' : '#00ff00'}`,
-            borderRadius: '8px',
-            padding: '1.5rem',
-            background: 'rgba(255,255,255,0.02)'
+            display: 'grid',
+            gap: '1.25rem',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+            marginTop: '1.5rem'
           }}
         >
-          <h3 style={{ color: 'white', margin: '0 0 1rem 0' }}>API Backend</h3>
-
-          {apiStatus?.error ? (
-            <div style={{ color: '#ff4444' }}>{apiStatus.error}</div>
-          ) : apiStatus ? (
-            <div
+          {/* Frontend Card */}
+          <div style={HUD_CARD_STYLE}>
+            <h3
+              className='text-uppercase'
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem'
+                margin: '0 0 1rem 0',
+                color: 'var(--color-primary-5)',
+                fontSize: '1rem'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Status:</span>
-                <span style={{ color: '#00ff00' }}>Healthy</span>
+              <i
+                className='icarus-terminal-home'
+                style={{ marginRight: '0.5rem' }}
+              />
+              Frontend (eddata-www)
+            </h3>
+            {localStatus?.error ? (
+              <div style={{ color: 'var(--color-negative, #ff3333)' }}>
+                {localStatus.error}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Service:</span>
-                <span style={{ color: 'white' }}>
-                  {apiStatus.service || 'EDData API'}
-                </span>
-              </div>
-              {apiStatus.uptime && (
+            ) : localStatus ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  fontSize: '0.92rem'
+                }}
+              >
                 <div
                   style={{ display: 'flex', justifyContent: 'space-between' }}
                 >
-                  <span style={{ color: '#888' }}>Uptime:</span>
-                  <span style={{ color: 'white' }}>
-                    {Math.floor(apiStatus.uptime / 3600)}h{' '}
-                    {Math.floor((apiStatus.uptime % 3600) / 60)}m
-                  </span>
-                </div>
-              )}
-              {apiStatus.timestamp && (
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <span style={{ color: '#888' }}>Last Check:</span>
-                  <span style={{ color: 'white' }}>
-                    {new Date(apiStatus.timestamp).toLocaleTimeString()}
-                  </span>
-                </div>
-              )}
-              {apiStatus.database && (
-                <>
-                  <div
+                  <span className='muted'>Status</span>
+                  <span
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between'
+                      color: 'var(--color-info, #0dd3ff)',
+                      fontWeight: 'bold'
                     }}
                   >
-                    <span style={{ color: '#888' }}>Database:</span>
-                    <span
-                      style={{
-                        color: apiStatus.database.connected
-                          ? '#00ff00'
-                          : '#ff4444'
-                      }}
-                    >
-                      {apiStatus.database.connected
-                        ? 'Connected'
-                        : 'Disconnected'}
+                    ONLINE
+                  </span>
+                </div>
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>Version</span>
+                  <span>v{localStatus.version}</span>
+                </div>
+                {localStatus.uptime?.formatted && (
+                  <div
+                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <span className='muted'>Uptime</span>
+                    <span>{localStatus.uptime.formatted}</span>
+                  </div>
+                )}
+                {localStatus.environment && (
+                  <div
+                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <span className='muted'>Environment</span>
+                    <span className='text-uppercase'>
+                      {localStatus.environment}
                     </span>
                   </div>
-                  {apiStatus.database.systems && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between'
-                      }}
-                    >
-                      <span style={{ color: '#888' }}>Systems in DB:</span>
-                      <span style={{ color: 'white' }}>
-                        {apiStatus.database.systems.toLocaleString()}
-                      </span>
-                    </div>
-                  )}
-                  {apiStatus.database.stations && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between'
-                      }}
-                    >
-                      <span style={{ color: '#888' }}>Stations in DB:</span>
-                      <span style={{ color: 'white' }}>
-                        {apiStatus.database.stations.toLocaleString()}
-                      </span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          ) : (
-            <div style={{ color: '#888' }}>Loading...</div>
-          )}
+                )}
+              </div>
+            ) : (
+              <div className='muted'>Loading...</div>
+            )}
+          </div>
+
+          {/* API Backend Card */}
+          <div style={HUD_CARD_STYLE}>
+            <h3
+              className='text-uppercase'
+              style={{
+                margin: '0 0 1rem 0',
+                color: 'var(--color-primary-5)',
+                fontSize: '1rem'
+              }}
+            >
+              <i
+                className='icarus-terminal-table-inspector'
+                style={{ marginRight: '0.5rem' }}
+              />
+              API Backend (eddata-api)
+            </h3>
+            {apiStatus?.error ? (
+              <div style={{ color: 'var(--color-negative, #ff3333)' }}>
+                {apiStatus.error}
+              </div>
+            ) : apiStatus ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  fontSize: '0.92rem'
+                }}
+              >
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>Status</span>
+                  <span
+                    style={{
+                      color:
+                        apiStatus.status === 'healthy'
+                          ? 'var(--color-info, #0dd3ff)'
+                          : 'var(--color-primary-5)',
+                      fontWeight: 'bold'
+                    }}
+                  >
+                    {apiStatus.status === 'healthy' ? 'ONLINE' : 'DEGRADED'}
+                  </span>
+                </div>
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>Version</span>
+                  <span>v{apiStatus.version}</span>
+                </div>
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>Uptime</span>
+                  <span>{formatDuration(apiStatus.uptime)}</span>
+                </div>
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>SQLite Databases</span>
+                  <span
+                    style={{
+                      color: liveDb.connected
+                        ? 'var(--color-info, #0dd3ff)'
+                        : 'var(--color-negative, #ff3333)'
+                    }}
+                  >
+                    {liveDb.connected ? 'CONNECTED' : 'DISCONNECTED'}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className='muted'>Loading...</div>
+            )}
+          </div>
+
+          {/* Telemetry & Latency Card */}
+          <div style={HUD_CARD_STYLE}>
+            <h3
+              className='text-uppercase'
+              style={{
+                margin: '0 0 1rem 0',
+                color: 'var(--color-primary-5)',
+                fontSize: '1rem'
+              }}
+            >
+              <i
+                className='icarus-terminal-system-orbits'
+                style={{ marginRight: '0.5rem' }}
+              />
+              API Telemetry
+            </h3>
+            {apiPerformance ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  fontSize: '0.92rem'
+                }}
+              >
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>Total Response Time</span>
+                  <span style={{ color: 'var(--color-info, #0dd3ff)' }}>
+                    {apiPerformance.totalResponseTime}ms
+                  </span>
+                </div>
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>API Round-Trip</span>
+                  <span>{apiPerformance.healthResponseTime}</span>
+                </div>
+                {apiStatus?.databaseSize?.totalSizeFormatted && (
+                  <div
+                    style={{ display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <span className='muted'>Database Footprint</span>
+                    <span>{apiStatus.databaseSize.totalSizeFormatted}</span>
+                  </div>
+                )}
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                >
+                  <span className='muted'>Last Check</span>
+                  <span>
+                    {new Date(apiPerformance.lastCheck).toLocaleTimeString()}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className='muted'>Loading...</div>
+            )}
+          </div>
         </div>
 
-        {/* Performance Metrics Card */}
-        {apiPerformance && (
-          <div
-            style={{
-              border: '2px solid #FF9500',
-              borderRadius: '8px',
-              padding: '1.5rem',
-              background: 'rgba(255,149,0,0.02)'
-            }}
-          >
-            <h3 style={{ color: 'white', margin: '0 0 1rem 0' }}>
-              API Performance
-            </h3>
+        {/* Database Statistics */}
+        {apiStatus && !apiStatus.error && (
+          <div style={{ marginTop: '2.25rem' }}>
+            <div className='heading--with-underline'>
+              <h2 className='text-uppercase'>Database Statistics</h2>
+            </div>
 
             <div
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem'
+                display: 'grid',
+                gap: '1rem',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                marginTop: '1rem'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Total Response Time:</span>
-                <span
+              <div style={STAT_TILE_STYLE}>
+                <div
+                  className='muted text-uppercase'
+                  style={{ fontSize: '0.78rem', letterSpacing: '0.08em' }}
+                >
+                  <i
+                    className='icarus-terminal-star'
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Star Systems
+                </div>
+                <div
                   style={{
-                    color:
-                      apiPerformance.totalResponseTime > 2000
-                        ? '#ff4444'
-                        : apiPerformance.totalResponseTime > 1000
-                          ? '#FF9500'
-                          : '#00ff00'
+                    fontSize: '1.85rem',
+                    fontWeight: 'bold',
+                    marginTop: '0.35rem'
                   }}
                 >
-                  {apiPerformance.totalResponseTime}ms
-                </span>
+                  {systemsCount.toLocaleString()}
+                </div>
               </div>
-              {apiPerformance.healthResponseTime && (
+
+              <div style={STAT_TILE_STYLE}>
                 <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                  className='muted text-uppercase'
+                  style={{ fontSize: '0.78rem', letterSpacing: '0.08em' }}
                 >
-                  <span style={{ color: '#888' }}>Health Endpoint:</span>
-                  <span style={{ color: 'white' }}>
-                    {apiPerformance.healthResponseTime}
-                  </span>
+                  <i
+                    className='icarus-terminal-coriolis-starport'
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Stations
                 </div>
-              )}
-              {apiPerformance.fallbackUsed && (
                 <div
-                  style={{ display: 'flex', justifyContent: 'space-between' }}
+                  style={{
+                    fontSize: '1.85rem',
+                    fontWeight: 'bold',
+                    marginTop: '0.35rem'
+                  }}
                 >
-                  <span style={{ color: '#888' }}>Fallback Used:</span>
-                  <span style={{ color: '#FF9500' }}>v2/health endpoint</span>
+                  {stationsCount.toLocaleString()}
                 </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>Last Performance Check:</span>
-                <span style={{ color: 'white' }}>
-                  {new Date(apiPerformance.lastCheck).toLocaleTimeString()}
-                </span>
+                {stats.stations?.updatedInLast24Hours > 0 && (
+                  <small className='muted'>
+                    {stats.stations.updatedInLast24Hours.toLocaleString()}{' '}
+                    updated in 24h (
+                    {formatPercentage(
+                      stats.stations.updatedInLast24Hours,
+                      stationsCount
+                    )}
+                    %)
+                  </small>
+                )}
+              </div>
+
+              <div style={STAT_TILE_STYLE}>
+                <div
+                  className='muted text-uppercase'
+                  style={{ fontSize: '0.78rem', letterSpacing: '0.08em' }}
+                >
+                  <i
+                    className='icarus-terminal-fleet-carrier'
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Fleet Carriers
+                </div>
+                <div
+                  style={{
+                    fontSize: '1.85rem',
+                    fontWeight: 'bold',
+                    marginTop: '0.35rem'
+                  }}
+                >
+                  {carriersCount.toLocaleString()}
+                </div>
+              </div>
+
+              <div style={STAT_TILE_STYLE}>
+                <div
+                  className='muted text-uppercase'
+                  style={{ fontSize: '0.78rem', letterSpacing: '0.08em' }}
+                >
+                  <i
+                    className='icarus-terminal-cargo'
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Trade Orders
+                </div>
+                <div
+                  style={{
+                    fontSize: '1.85rem',
+                    fontWeight: 'bold',
+                    marginTop: '0.35rem'
+                  }}
+                >
+                  {tradeOrdersCount.toLocaleString()}
+                </div>
+                {stats.trade?.updatedInLast24Hours > 0 && (
+                  <small className='muted'>
+                    {stats.trade.updatedInLast24Hours.toLocaleString()} updated
+                    in 24h (
+                    {formatPercentage(
+                      stats.trade.updatedInLast24Hours,
+                      tradeOrdersCount
+                    )}
+                    %)
+                  </small>
+                )}
+              </div>
+
+              <div style={STAT_TILE_STYLE}>
+                <div
+                  className='muted text-uppercase'
+                  style={{ fontSize: '0.78rem', letterSpacing: '0.08em' }}
+                >
+                  <i
+                    className='icarus-terminal-orbis-starport'
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Active Markets
+                </div>
+                <div
+                  style={{
+                    fontSize: '1.85rem',
+                    fontWeight: 'bold',
+                    marginTop: '0.35rem'
+                  }}
+                >
+                  {marketsCount.toLocaleString()}
+                </div>
+                {stats.trade?.uniqueCommodities > 0 && (
+                  <small className='muted'>
+                    {stats.trade.uniqueCommodities} unique commodities
+                  </small>
+                )}
+              </div>
+
+              <div style={STAT_TILE_STYLE}>
+                <div
+                  className='muted text-uppercase'
+                  style={{ fontSize: '0.78rem', letterSpacing: '0.08em' }}
+                >
+                  <i
+                    className='icarus-terminal-poi'
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Points of Interest
+                </div>
+                <div
+                  style={{
+                    fontSize: '1.85rem',
+                    fontWeight: 'bold',
+                    marginTop: '0.35rem'
+                  }}
+                >
+                  {poiCount.toLocaleString()}
+                </div>
               </div>
             </div>
           </div>
         )}
-      </div>
 
-      {/* Database Statistics - Full Width */}
-      {apiStatus && !apiStatus.error && apiStatus.statistics && (
-        <div style={{ marginTop: '2rem' }}>
-          <h2
-            style={{
-              color: 'white',
-              textTransform: 'uppercase',
-              borderBottom: '2px solid #00ff00',
-              paddingBottom: '0.5rem',
-              display: 'inline-block',
-              marginBottom: '2rem'
-            }}
+        {/* Quick Links */}
+        <div
+          style={{
+            marginTop: '2.25rem',
+            padding: '1.25rem',
+            border: '1px solid var(--color-primary-2)',
+            background: 'rgba(0, 0, 0, 0.35)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            alignItems: 'center'
+          }}
+        >
+          <span
+            className='muted text-uppercase'
+            style={{ fontSize: '0.8rem', marginRight: '0.5rem' }}
           >
-            Database Statistics
-          </h2>
-
-          {/* Overview Cards */}
-          <div
-            style={{
-              display: 'grid',
-              gap: '1.5rem',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))'
-            }}
+            Quick Links:
+          </span>
+          <a
+            href='https://status.eddata.app'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='button'
+            style={{ padding: '0.35rem 0.85rem', fontSize: '0.85rem' }}
           >
-            {/* Systems Card */}
-            <div
-              style={{
-                border: '2px solid #00ff00',
-                borderRadius: '12px',
-                padding: '2rem',
-                background: 'rgba(0,255,0,0.02)',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🌌</div>
-              <div
-                style={{
-                  color: 'white',
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.systems?.toLocaleString()}
-              </div>
-              <div
-                style={{
-                  color: '#888',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px'
-                }}
-              >
-                Star Systems
-              </div>
-            </div>
-
-            {/* Stations Card */}
-            <div
-              style={{
-                border: '2px solid #2196F3',
-                borderRadius: '12px',
-                padding: '2rem',
-                background: 'rgba(33,150,243,0.02)',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏢</div>
-              <div
-                style={{
-                  color: 'white',
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.stations?.stations?.toLocaleString()}
-              </div>
-              <div
-                style={{
-                  color: '#888',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px',
-                  marginBottom: '0.75rem'
-                }}
-              >
-                Stations
-              </div>
-              <div
-                style={{
-                  color: '#2196F3',
-                  fontSize: '0.9rem',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.stations?.updatedInLast24Hours?.toLocaleString()}{' '}
-                updated (
-                {getPercentage(
-                  apiStatus.statistics.stations?.updatedInLast24Hours,
-                  apiStatus.statistics.stations?.stations
-                )}
-                %)
-              </div>
-              <ProgressBar
-                current={apiStatus.statistics.stations?.updatedInLast24Hours}
-                total={apiStatus.statistics.stations?.stations}
-                color='#2196F3'
-              />
-            </div>
-
-            {/* Fleet Carriers Card */}
-            <div
-              style={{
-                border: '2px solid #FF6F00',
-                borderRadius: '12px',
-                padding: '2rem',
-                background: 'rgba(255,111,0,0.02)',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🚀</div>
-              <div
-                style={{
-                  color: 'white',
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.stations?.carriers?.toLocaleString()}
-              </div>
-              <div
-                style={{
-                  color: '#888',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px',
-                  marginBottom: '0.75rem'
-                }}
-              >
-                Fleet Carriers
-              </div>
-              <div
-                style={{
-                  color: '#FF6F00',
-                  fontSize: '0.85rem',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.stations?.stations &&
-                apiStatus.statistics.stations?.carriers
-                  ? getPercentage(
-                      apiStatus.statistics.stations?.carriers,
-                      apiStatus.statistics.stations?.stations +
-                        apiStatus.statistics.stations?.carriers
-                    )
-                  : 0}
-                % of total
-              </div>
-              <ProgressBar
-                current={apiStatus.statistics.stations?.carriers}
-                total={
-                  apiStatus.statistics.stations?.stations +
-                  apiStatus.statistics.stations?.carriers
-                }
-                color='#FF6F00'
-              />
-            </div>
-
-            {/* Trade Card */}
-            <div
-              style={{
-                border: '2px solid #FF9500',
-                borderRadius: '12px',
-                padding: '2rem',
-                background: 'rgba(255,149,0,0.02)',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>💰</div>
-              <div
-                style={{
-                  color: 'white',
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.trade?.orders?.toLocaleString()}
-              </div>
-              <div
-                style={{
-                  color: '#888',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px',
-                  marginBottom: '0.75rem'
-                }}
-              >
-                Trade Orders
-              </div>
-              <div
-                style={{
-                  color: '#FF9500',
-                  fontSize: '0.9rem',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.trade?.updatedInLast24Hours?.toLocaleString()}{' '}
-                updated (
-                {getPercentage(
-                  apiStatus.statistics.trade?.updatedInLast24Hours,
-                  apiStatus.statistics.trade?.orders
-                )}
-                %)
-              </div>
-              <ProgressBar
-                current={apiStatus.statistics.trade?.updatedInLast24Hours}
-                total={apiStatus.statistics.trade?.orders}
-                color='#FF9500'
-              />
-            </div>
-
-            {/* Markets Card */}
-            <div
-              style={{
-                border: '2px solid #4CAF50',
-                borderRadius: '12px',
-                padding: '2rem',
-                background: 'rgba(76,175,80,0.02)',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏪</div>
-              <div
-                style={{
-                  color: 'white',
-                  fontSize: '2rem',
-                  fontWeight: 'bold',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                {apiStatus.statistics.trade?.markets?.toLocaleString()}
-              </div>
-              <div
-                style={{
-                  color: '#888',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px'
-                }}
-              >
-                Markets
-              </div>
-              <div
-                style={{
-                  color: '#4CAF50',
-                  fontSize: '0.9rem',
-                  marginTop: '0.75rem'
-                }}
-              >
-                {apiStatus.statistics.trade?.uniqueCommodities} unique
-                commodities
-              </div>
-            </div>
-
-            {/* Points of Interest Card */}
-            {apiStatus.statistics.pointsOfInterest && (
-              <div
-                style={{
-                  border: '2px solid #9C27B0',
-                  borderRadius: '12px',
-                  padding: '2rem',
-                  background: 'rgba(156,39,176,0.02)',
-                  textAlign: 'center'
-                }}
-              >
-                <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>
-                  🌟
-                </div>
-                <div
-                  style={{
-                    color: 'white',
-                    fontSize: '2rem',
-                    fontWeight: 'bold',
-                    marginBottom: '0.5rem'
-                  }}
-                >
-                  {apiStatus.statistics.pointsOfInterest.toLocaleString()}
-                </div>
-                <div
-                  style={{
-                    color: '#888',
-                    textTransform: 'uppercase',
-                    letterSpacing: '1px'
-                  }}
-                >
-                  Points of Interest
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Activity Summary */}
-          <div
-            style={{
-              marginTop: '2rem',
-              padding: '1.5rem',
-              border: '1px solid rgba(255,255,255,0.2)',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.02)'
-            }}
-          >
-            <h3
-              style={{
-                color: '#888',
-                margin: '0 0 1rem 0',
-                textTransform: 'uppercase',
-                letterSpacing: '1px'
-              }}
-            >
-              Activity Summary
-            </h3>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                gap: '1.5rem'
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    color: '#888',
-                    fontSize: '0.9rem',
-                    marginBottom: '0.5rem'
-                  }}
-                >
-                  Total Updated in 24h
-                </div>
-                <div
-                  style={{
-                    color: '#00ff00',
-                    fontSize: '1.5rem',
-                    fontWeight: 'bold'
-                  }}
-                >
-                  {apiStatus.statistics.updatedInLast24Hours?.toLocaleString()}
-                </div>
-              </div>
-
-              <div>
-                <div
-                  style={{
-                    color: '#888',
-                    fontSize: '0.9rem',
-                    marginBottom: '0.5rem'
-                  }}
-                >
-                  Last Update
-                </div>
-                <div
-                  style={{
-                    color: '#FFD700',
-                    fontSize: '1.2rem',
-                    fontWeight: 'bold'
-                  }}
-                >
-                  {getTimeSinceUpdate(apiStatus.lastUpdated)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Database Size */}
-          {apiStatus.databaseSize && (
-            <div
-              style={{
-                marginTop: '2rem',
-                padding: '1.5rem',
-                border: '1px solid rgba(255,255,255,0.2)',
-                borderRadius: '8px',
-                background: 'rgba(255,255,255,0.02)'
-              }}
-            >
-              <h3
-                style={{
-                  color: '#888',
-                  margin: '0 0 1rem 0',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px'
-                }}
-              >
-                Storage Information
-              </h3>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                  gap: '2rem'
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      color: '#888',
-                      fontSize: '0.9rem',
-                      marginBottom: '0.5rem'
-                    }}
-                  >
-                    Total Size
-                  </div>
-                  <div
-                    style={{
-                      color: '#64c8ff',
-                      fontSize: '1.5rem',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    {apiStatus.databaseSize.totalEstimatedSizeGB?.toFixed(2)} GB
-                  </div>
-                  <div
-                    style={{
-                      color: '#666',
-                      fontSize: '0.8rem',
-                      marginTop: '0.25rem'
-                    }}
-                  >
-                    {apiStatus.databaseSize.totalEstimatedSizeMB?.toLocaleString()}{' '}
-                    MB
-                  </div>
-                </div>
-
-                <div>
-                  <div
-                    style={{
-                      color: '#888',
-                      fontSize: '0.9rem',
-                      marginBottom: '0.5rem'
-                    }}
-                  >
-                    Total Records
-                  </div>
-                  <div
-                    style={{
-                      color: '#00ff00',
-                      fontSize: '1.5rem',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    {apiStatus.databaseSize.totalRecords?.toLocaleString()}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Stats Metadata */}
-          {apiStatus.lastUpdated && (
-            <div
-              style={{
-                marginTop: '1rem',
-                padding: '1rem',
-                fontSize: '0.85rem',
-                color: '#666',
-                textAlign: 'right'
-              }}
-            >
-              Stats Updated: {new Date(apiStatus.lastUpdated).toLocaleString()}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Quick Links */}
-      <div
-        style={{
-          marginTop: '2rem',
-          padding: '1rem',
-          background: 'rgba(255,255,255,0.05)',
-          borderRadius: '8px'
-        }}
-      >
-        <h3 style={{ color: 'white', margin: '0 0 1rem 0' }}>Quick Links</h3>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            status.eddata.app (Uptime Kuma)
+          </a>
           <Link
             href='/api-docs'
-            style={{
-              display: 'inline-block',
-              padding: '0.5rem 1rem',
-              background: 'rgba(0,255,0,0.1)',
-              border: '1px solid rgba(0,255,0,0.3)',
-              color: '#00ff00',
-              textDecoration: 'none',
-              borderRadius: '4px',
-              transition: 'background 0.3s'
-            }}
+            className='button'
+            style={{ padding: '0.35rem 0.85rem', fontSize: '0.85rem' }}
           >
-            📚 API Documentation
+            API Documentation
           </Link>
-          <button
-            onClick={() => window.open(`${API_BASE_URL}`, '_blank')}
-            style={{
-              padding: '0.5rem 1rem',
-              background: 'rgba(255,255,255,0.1)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              color: 'white',
-              borderRadius: '4px',
-              cursor: 'pointer'
-            }}
+          <Link
+            href='/downloads'
+            className='button'
+            style={{ padding: '0.35rem 0.85rem', fontSize: '0.85rem' }}
           >
-            🔗 API Base URL
-          </button>
+            Downloads & Source
+          </Link>
+          <Link
+            href='/about'
+            className='button'
+            style={{ padding: '0.35rem 0.85rem', fontSize: '0.85rem' }}
+          >
+            About EDData
+          </Link>
         </div>
       </div>
     </Layout>

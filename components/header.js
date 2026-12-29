@@ -448,10 +448,7 @@ function Header() {
             <i className='icon icarus-terminal-home' />
           </button>
         </Link>
-        <Link
-          href='/commodity/advancedcatalysers'
-          className='--no-hover is-hidden-mobile'
-        >
+        <Link href='/commodities' className='--no-hover is-hidden-mobile'>
           <button
             aria-label='Commodities'
             title='Commodities'
@@ -476,6 +473,11 @@ function Header() {
             className='button'
           >
             <i className='icon icarus-terminal-table-inspector' />
+          </button>
+        </Link>
+        <Link href='/about' className='--no-hover is-hidden-mobile'>
+          <button aria-label='About' title='About EDData' className='button'>
+            <i className='icon icarus-terminal-info' />
           </button>
         </Link>
         <button
@@ -510,7 +512,7 @@ function Header() {
           className='header__menu is-visible-mobile'
           style={{ visibility: menuVisible ? 'visible' : 'hidden' }}
         >
-          <Link href='/commodity/advancedcatalysers' className='--no-hover'>
+          <Link href='/commodities' className='--no-hover'>
             <button aria-label='Commodities' className='header__menu-item'>
               <i className='icon icarus-terminal-cargo' />
               Commodities

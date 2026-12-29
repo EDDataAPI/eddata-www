@@ -202,13 +202,14 @@ header {
 .header__search-input .icon {
   position: absolute;
   display: block;
-  height: 2rem;
-  width: 2rem;
-  left: 0.3rem;
-  top: 0.5rem;
-  font-size: 1.2rem;
-  line-height: 1.2rem;
+  height: 1.5rem;
+  width: 1.5rem;
+  left: 0.65rem;
+  top: 0.45rem;
+  font-size: 1.15rem;
+  line-height: 1.15rem;
   z-index: 10000;
+  pointer-events: none;
   color: var(--color-primary-5);
 }
 

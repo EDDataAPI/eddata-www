@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.3.0)
+- Redesigned `/api-docs` in the Elite Dangerous HUD theme with category/search filters and an interactive "Try It" request runner + `curl` snippet per endpoint.
+- Redesigned `/status` in the Elite Dangerous HUD theme, reconciled live database counts with cached stats, removed neon colors/emojis, and added a direct link to `https://status.eddata.app` (Uptime Kuma).
+- Updated `DonateButton` to link directly to `https://donate.goover.dev` in ED HUD styling positioned cleanly above the bottom-right clock.
+- Added the About page (`/about`) button to the desktop header bar, fixed Commodities nav links to `/commodities`, and expanded `components/about.js` with resource/support links.
+- Formatted commodity display names on `/trading` using `lib/commodities/commodities` and added a clear empty-state message for Hot Trades.
+- Updated `/downloads` to display live database size/table statistics from `/v2/stats/database/size` (eliminating `/v2/backup` 404) and fixed component count copy.
+
+### Fixed (1.3.0)
+- Fixed critical `/news` crash (`TypeError: Cannot read properties of undefined (reading 'replaceAll')`) by supporting `content`/`body`/`text` fields and guarding optional images/slugs.
+- Fixed `POST /api/analytics` returning `400 Bad Request` on Next.js Web Vitals (`Next.js-hydration`, `Next.js-route-change-to-render`, `Next.js-render`).
+- Fixed floating `"0"` text node on `/status` when `pointsOfInterest` is `0`.
+- Fixed header search icon overlapping the `"Search"` placeholder text.
+- Fixed typos (`occured` → `occurred` in `pages/500.js`, `ESDM` → `EDSM` in `components/about.js`).
+
 ### Changed (1.2.0)
 - Replaced manual Prometheus text formatting in `pages/api/metrics.js` with `@prometheus-io/client` (`Registry`, `Counter`, `collectDefaultMetrics`).
 - Replaced custom `console` timestamp monkey-patching in `lib/logger.js` with `pino` structured logging.

@@ -74,7 +74,7 @@
   .header__search-input--always-visible input,
   .header__search-input--always-visible input:focus {
     width: 12rem;
-    padding-left: 2.25rem;
+    padding-left: 2.6rem;
   }
 }
 

@@ -2,7 +2,17 @@
  * Analytics endpoint for Web Vitals data
  */
 
-const ALLOWED_METRICS = new Set(['CLS', 'FCP', 'FID', 'INP', 'LCP', 'TTFB'])
+const ALLOWED_METRICS = new Set([
+  'CLS',
+  'FCP',
+  'FID',
+  'INP',
+  'LCP',
+  'TTFB',
+  'Next.js-hydration',
+  'Next.js-route-change-to-render',
+  'Next.js-render'
+])
 const ALLOWED_RATINGS = new Set(['good', 'needs-improvement', 'poor'])
 
 export default async function handler(req, res) {

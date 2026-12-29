@@ -4,6 +4,15 @@ import Link from 'next/link'
 import Layout from 'components/layout'
 import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
+import commodities from 'lib/commodities/commodities'
+
+function formatCommodityName(slug) {
+  if (!slug) {
+    return 'Unknown'
+  }
+  const key = slug.toLowerCase()
+  return commodities?.[key]?.name || slug
+}
 
 function Trading() {
   const [, setNavigationPath] = useContext(NavigationContext)
@@ -65,7 +74,13 @@ function Trading() {
         {commodityTicker && (
           <>
             <div className='heading--with-underline'>
-              <h2 className='text-uppercase'>🔥 Hot Trades (Top 20)</h2>
+              <h2 className='text-uppercase'>
+                <i
+                  className='icarus-terminal-cargo-sell'
+                  style={{ marginRight: '0.5rem' }}
+                />
+                Hot Trades (Top 20)
+              </h2>
             </div>
             <p className='text-muted'>
               Best current trading opportunities sorted by absolute profit
@@ -86,10 +101,15 @@ function Trading() {
                     </thead>
                     <tbody className='rc-table-tbody'>
                       {commodityTicker.hotTrades &&
+                      commodityTicker.hotTrades.length > 0 ? (
                         commodityTicker.hotTrades.map((trade, i) => (
                           <tr key={`hot-trade-${i}`}>
-                            <td className='text-uppercase'>
-                              {trade.commodity}
+                            <td>
+                              <Link
+                                href={`/commodity/${trade.commodity.toLowerCase()}`}
+                              >
+                                {formatCommodityName(trade.commodity)}
+                              </Link>
                             </td>
                             <td style={{ textAlign: 'right' }}>
                               <span className='text-positive'>
@@ -113,7 +133,19 @@ function Trading() {
                               {trade.sell?.demand?.toLocaleString() ?? 0}
                             </td>
                           </tr>
-                        ))}
+                        ))
+                      ) : (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className='text-center text-muted'
+                            style={{ padding: '1.5rem' }}
+                          >
+                            No qualifying high-margin trade routes detected yet
+                            as live EDDN market data populates.
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -124,7 +156,13 @@ function Trading() {
               className='heading--with-underline'
               style={{ marginTop: '2rem' }}
             >
-              <h2 className='text-uppercase'>💎 High Value Commodities</h2>
+              <h2 className='text-uppercase'>
+                <i
+                  className='icarus-terminal-star'
+                  style={{ marginRight: '0.5rem' }}
+                />
+                High Value Commodities
+              </h2>
             </div>
             <p className='text-muted'>
               Luxury goods with highest prices in the galaxy
@@ -146,11 +184,11 @@ function Trading() {
                       {commodityTicker.highValue &&
                         commodityTicker.highValue.map((commodity, i) => (
                           <tr key={`high-value-${i}`}>
-                            <td className='text-uppercase'>
+                            <td>
                               <Link
                                 href={`/commodity/${commodity.commodity.toLowerCase()}`}
                               >
-                                {commodity.commodity}
+                                {formatCommodityName(commodity.commodity)}
                               </Link>
                             </td>
                             <td style={{ textAlign: 'right' }}>
@@ -179,7 +217,13 @@ function Trading() {
               className='heading--with-underline'
               style={{ marginTop: '2rem' }}
             >
-              <h2 className='text-uppercase'>📊 Most Active Commodities</h2>
+              <h2 className='text-uppercase'>
+                <i
+                  className='icarus-terminal-signal'
+                  style={{ marginRight: '0.5rem' }}
+                />
+                Most Active Commodities
+              </h2>
             </div>
             <p className='text-muted'>
               Most traded commodities in the last 24 hours
@@ -202,11 +246,11 @@ function Trading() {
                       {commodityTicker.mostActive &&
                         commodityTicker.mostActive.map((commodity, i) => (
                           <tr key={`most-active-${i}`}>
-                            <td className='text-uppercase'>
+                            <td>
                               <Link
                                 href={`/commodity/${commodity.commodity.toLowerCase()}`}
                               >
-                                {commodity.commodity}
+                                {formatCommodityName(commodity.commodity)}
                               </Link>
                             </td>
                             <td style={{ textAlign: 'right' }}>

@@ -8,7 +8,7 @@ const ServerErrorPage = () => (
         <span className='text-no-transform'>Error 500</span>
       </h2>
     </div>
-    <p className='clear'>A system error has occured.</p>
+    <p className='clear'>A system error has occurred.</p>
     <p className='clear'>
       An Advanced Tactical Response team has been dispatched to investigate.
     </p>

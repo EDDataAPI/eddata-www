@@ -28,12 +28,19 @@ function Downloads() {
         }
       ])
       try {
-        const res = await fetch(`${API_BASE_URL}/v2/backup`)
-        const databases = (await res.json()).databases
-        databases.forEach(database => {
-          database.description = databaseDescription?.[database.name]
-        })
-        setDatabases(databases.reverse())
+        const res = await fetch(`${API_BASE_URL}/v2/stats/database/size`)
+        if (res.ok) {
+          const data = await res.json()
+          const dbs = Object.entries(data?.databases || {}).map(
+            ([name, info]) => ({
+              name,
+              description: databaseDescription?.[name] || '',
+              size: info?.size || 0,
+              tables: info?.tables || {}
+            })
+          )
+          setDatabases(dbs)
+        }
       } catch (e) {
         console.error(e)
       }
@@ -57,8 +64,9 @@ function Downloads() {
           <h2>Source Code</h2>
         </div>
         <p>
-          The software consists of three components; this website, a REST API
-          and a service that processes the data stream from EDDN.
+          The software consists of four components: this website, a REST API, a
+          service that processes the live data stream from EDDN, and a Frontier
+          OAuth authentication service.
         </p>
         <ul>
           <li>
@@ -103,15 +111,9 @@ function Downloads() {
           <h2>Download Data</h2>
         </div>
         <p>
-          You can download the databases as compressed SQLite Database files.
-        </p>
-        <p>
-          These downloads are updated weekly during the in-game maintenance
-          window from 07:00-09:00 UTC on Thursdays.
-        </p>
-        <p>
-          You may wish to avoid downloading these files during the maintenance
-          window to avoid interruption when the downloads are updated.
+          Live database data is accessible in real time via the{' '}
+          <Link href='/api-docs'>EDData REST API</Link>. Below is the current
+          live status of the underlying SQLite databases:
         </p>
         {databases &&
           databases.map(database => (
@@ -123,45 +125,23 @@ function Downloads() {
                 <em>{database.description}</em>
               </p>
               <ul>
-                {Object.entries(database.tables).map(([k, v]) => (
-                  <li
-                    key={`${database.name}_${k}`}
-                    style={{ textTransform: 'capitalize' }}
-                  >
-                    {' '}
-                    {k}: {v.toLocaleString()}
-                  </li>
-                ))}
-                {database?.size && (
+                {database.tables &&
+                  Object.entries(database.tables).map(([k, v]) => (
+                    <li
+                      key={`${database.name}_${k}`}
+                      style={{ textTransform: 'capitalize' }}
+                    >
+                      {' '}
+                      {k}: {typeof v === 'number' ? v.toLocaleString() : v}
+                    </li>
+                  ))}
+                {database?.size > 0 && (
                   <li>
                     Disk space: {byteSize(database.size).value}{' '}
                     {byteSize(database.size).unit}
                   </li>
                 )}
               </ul>
-              <p style={{ margin: '1.5rem 0' }}>
-                <Link
-                  href={database?.download?.url ?? ''}
-                  className='button'
-                  style={{ padding: '.75rem 1.25rem' }}
-                >
-                  <i
-                    className='icarus-terminal-download'
-                    style={{
-                      position: 'relative',
-                      top: '-.125rem',
-                      fontSize: '1.25rem'
-                    }}
-                  />{' '}
-                  <strong>{database.name}.gz</strong>{' '}
-                  {database?.download?.size && (
-                    <span className='muted'>
-                      ({byteSize(database.download.size).value}{' '}
-                      {byteSize(database.download.size).unit})
-                    </span>
-                  )}
-                </Link>
-              </p>
             </div>
           ))}
       </div>

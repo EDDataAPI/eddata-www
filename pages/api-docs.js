@@ -4,335 +4,563 @@ import Layout from 'components/layout'
 import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 
+const DEFAULT_PARAM_VALUES = {
+  systemName: 'Sol',
+  systemAddress: '10477373803',
+  commodityName: 'tritium',
+  searchTerm: 'Sol',
+  marketId: '3228826880',
+  service: 'interstellarFactors'
+}
+
+function extractParams(path) {
+  const matches = path.match(/\{([^}]+)\}/g) || []
+  return matches.map(m => m.slice(1, -1))
+}
+
+function buildResolvedPath(path, values) {
+  return path.replace(/\{([^}]+)\}/g, (_, key) =>
+    encodeURIComponent(values[key] || DEFAULT_PARAM_VALUES[key] || key)
+  )
+}
+
 export default function ApiDocsPage() {
   const [, setNavigationPath] = useContext(NavigationContext)
   const [endpoints, setEndpoints] = useState(null)
   const [loading, setLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activePath, setActivePath] = useState(null)
+  const [paramValues, setParamValues] = useState({})
+  const [tryResult, setTryResult] = useState(null)
+  const [tryLoading, setTryLoading] = useState(false)
 
   useEffect(() => {
     setMounted(true)
     setNavigationPath([
-      { name: 'System Status', path: '/status' },
-      { name: 'API Documentation', path: '/api-docs' }
+      { name: 'Home', path: '/', icon: 'icarus-terminal-home' },
+      {
+        name: 'API Documentation',
+        path: '/api-docs',
+        icon: 'icarus-terminal-table-inspector'
+      }
     ])
     loadEndpoints()
   }, [setNavigationPath])
 
   const loadEndpoints = async () => {
     setLoading(true)
-
     try {
-      // Try to fetch endpoints dynamically first
       const endpointsRes = await fetch(`${API_BASE_URL}/v2/endpoints`)
       if (endpointsRes.ok) {
         const data = await endpointsRes.json()
         setEndpoints(data)
       } else {
-        // Fallback to manually curated list (should not be needed anymore)
         setEndpoints({
-          error: `Failed to load endpoints: ${endpointsRes.status}`,
-          fallback: true,
-          general: [
-            {
-              method: 'GET',
-              path: '/api/health',
-              description: 'Primary API health with version & uptime',
-              category: 'Health'
-            },
-            {
-              method: 'GET',
-              path: '/v2/version',
-              description: 'API version information',
-              category: 'Information'
-            }
-          ]
+          error: `Failed to load endpoints (HTTP ${endpointsRes.status})`
         })
       }
-    } catch (error) {
-      console.error('Failed to load endpoints:', error)
+    } catch {
       setEndpoints({
-        error: 'Failed to load API documentation - network error'
+        error: 'Failed to load API documentation — network error'
       })
     }
-
     setLoading(false)
+  }
+
+  const toggleTryPanel = endpoint => {
+    if (activePath === endpoint.path) {
+      setActivePath(null)
+      setTryResult(null)
+      return
+    }
+    const params = extractParams(endpoint.path)
+    const initial = {}
+    params.forEach(p => {
+      initial[p] = DEFAULT_PARAM_VALUES[p] || ''
+    })
+    setParamValues(initial)
+    setActivePath(endpoint.path)
+    setTryResult(null)
+  }
+
+  const executeEndpoint = async endpoint => {
+    const baseUrl = endpoints?.baseUrl || API_BASE_URL
+    const resolvedPath = buildResolvedPath(endpoint.path, paramValues)
+    const url = `${baseUrl}${resolvedPath}`
+    setTryLoading(true)
+    const started = performance.now()
+    try {
+      const res = await fetch(url)
+      const durationMs = Math.round(performance.now() - started)
+      const rawText = await res.text()
+      let formatted = rawText
+      try {
+        formatted = JSON.stringify(JSON.parse(rawText), null, 2)
+      } catch {}
+      if (formatted.length > 6000) {
+        formatted = `${formatted.slice(0, 6000)}\n\n... (truncated, ${formatted.length.toLocaleString()} chars total)`
+      }
+      setTryResult({
+        url,
+        status: res.status,
+        ok: res.ok,
+        durationMs,
+        body: formatted
+      })
+    } catch (err) {
+      setTryResult({
+        url,
+        status: 0,
+        ok: false,
+        durationMs: Math.round(performance.now() - started),
+        body: `Request failed: ${err.message}`
+      })
+    }
+    setTryLoading(false)
   }
 
   if (!mounted) {
     return null
   }
 
-  const getMethodColor = method => {
+  const baseUrl = endpoints?.baseUrl || API_BASE_URL
+  const categories = endpoints?.categories
+    ? Object.entries(endpoints.categories)
+    : []
+  const queryLower = searchQuery.trim().toLowerCase()
+
+  const filteredCategories = categories
+    .filter(([cat]) => selectedCategory === 'all' || cat === selectedCategory)
+    .map(([cat, list]) => [
+      cat,
+      list.filter(
+        ep =>
+          !queryLower ||
+          ep.path.toLowerCase().includes(queryLower) ||
+          (ep.description || '').toLowerCase().includes(queryLower)
+      )
+    ])
+    .filter(([, list]) => list.length > 0)
+
+  const getMethodStyle = method => {
     switch (method?.toUpperCase()) {
       case 'GET':
-        return '#4CAF50'
+        return {
+          background: 'rgba(13, 211, 255, 0.14)',
+          border: '1px solid var(--color-info, #0dd3ff)',
+          color: 'var(--color-info, #0dd3ff)'
+        }
       case 'POST':
-        return '#2196F3'
-      case 'PUT':
-        return '#FF9500'
-      case 'DELETE':
-        return '#f44336'
+        return {
+          background: 'rgba(255, 113, 0, 0.16)',
+          border: '1px solid var(--color-primary-5, #ff7100)',
+          color: 'var(--color-primary-5, #ff7100)'
+        }
       default:
-        return '#888'
+        return {
+          background: 'rgba(255, 255, 255, 0.08)',
+          border: '1px solid var(--color-primary-3)',
+          color: 'var(--color-text-light)'
+        }
     }
   }
 
-  const renderEndpointGroup = (title, endpoints) => (
-    <div key={title} style={{ marginBottom: '2rem' }}>
-      <h3
-        style={{
-          color: 'white',
-          margin: '0 0 1rem 0',
-          textTransform: 'uppercase',
-          borderBottom: '2px solid #00ff00',
-          paddingBottom: '0.5rem',
-          display: 'inline-block'
-        }}
-      >
-        {title}
-      </h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        {endpoints.map((endpoint, index) => (
-          <div
-            key={index}
-            style={{
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '6px',
-              padding: '1rem',
-              background: 'rgba(255,255,255,0.02)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '1rem'
-            }}
-          >
-            <span
-              style={{
-                background: getMethodColor(endpoint.method),
-                color: 'white',
-                padding: '0.3rem 0.6rem',
-                borderRadius: '4px',
-                fontSize: '0.8rem',
-                fontWeight: 'bold',
-                minWidth: '60px',
-                textAlign: 'center'
-              }}
-            >
-              {endpoint.method}
-            </span>
-            <code
-              style={{
-                fontFamily: 'monospace',
-                color: '#00ff00',
-                fontSize: '1rem',
-                flex: '0 0 auto'
-              }}
-            >
-              {endpoint.path}
-            </code>
-            <span style={{ color: '#888', flex: 1 }}>
-              {endpoint.description}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-
   return (
-    <Layout>
+    <Layout
+      title='API Documentation - EDData'
+      description='Interactive REST API reference for EDData Elite Dangerous trade and exploration data'
+    >
       <Head>
-        <title>API Documentation • EDData</title>
+        <link rel='canonical' href='https://eddata.app/api-docs' />
       </Head>
 
-      <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ marginBottom: '2rem' }}>
-          <h2
-            style={{
-              color: 'white',
-              textTransform: 'uppercase',
-              borderBottom: '2px solid #00ff00',
-              paddingBottom: '0.5rem',
-              display: 'inline-block',
-              margin: 0
-            }}
-          >
+      <div
+        className='fx__fade-in scrollable'
+        style={{ padding: '1rem 1.5rem 4rem 1.5rem', maxWidth: '1400px' }}
+      >
+        <div
+          className='heading--with-underline'
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '1rem'
+          }}
+        >
+          <h1 className='heading--with-icon' style={{ margin: 0 }}>
+            <i className='icon icarus-terminal-table-inspector' />
             API Documentation
-          </h2>
-          <p style={{ color: '#888', marginTop: '1rem' }}>
-            Complete reference for all available EDData API endpoints
-          </p>
-        </div>
-
-        <div style={{ margin: '2rem 0' }}>
+          </h1>
           <button
             onClick={loadEndpoints}
             disabled={loading}
-            style={{
-              padding: '0.5rem 1rem',
-              background: 'rgba(255,255,255,0.1)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              color: 'white',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              borderRadius: '4px'
-            }}
+            className='button'
+            style={{ padding: '0.4rem 1rem' }}
           >
-            {loading ? 'Loading...' : 'Refresh Documentation'}
+            <i
+              className='icarus-terminal-refresh'
+              style={{ marginRight: '0.4rem' }}
+            />
+            {loading ? 'Refreshing...' : 'Refresh'}
           </button>
         </div>
 
-        {loading ? (
-          <div style={{ color: '#888', textAlign: 'center', padding: '2rem' }}>
-            Loading API documentation...
-          </div>
-        ) : endpoints?.error ? (
-          <div
-            style={{ color: '#ff4444', textAlign: 'center', padding: '2rem' }}
-          >
-            {endpoints.error}
-          </div>
-        ) : endpoints ? (
+        {/* Base URL & Summary HUD Strip */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '1rem',
+            margin: '1.25rem 0',
+            padding: '1rem 1.25rem',
+            border: '1px solid var(--color-primary-3)',
+            borderLeft: '3px solid var(--color-primary-5)',
+            background: 'rgba(255, 113, 0, 0.05)'
+          }}
+        >
           <div>
             <div
+              className='muted text-uppercase'
+              style={{ fontSize: '0.75rem', letterSpacing: '0.08em' }}
+            >
+              Base URL
+            </div>
+            <code
               style={{
-                background: 'rgba(0,255,0,0.05)',
-                border: '1px solid rgba(0,255,0,0.2)',
-                borderRadius: '8px',
-                padding: '1rem',
-                marginBottom: '2rem'
+                color: 'var(--color-info, #0dd3ff)',
+                fontSize: '0.95rem',
+                fontWeight: 'bold'
               }}
             >
-              <div
-                style={{
-                  color: 'white',
-                  fontWeight: 'bold',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                Base URL:{' '}
-                <code style={{ color: '#00ff00' }}>
-                  {endpoints.baseUrl || API_BASE_URL}
-                </code>
-              </div>
-              <div
-                style={{
-                  color: '#888',
-                  fontSize: '0.9rem',
-                  marginBottom: '0.5rem'
-                }}
-              >
-                All endpoints should be prefixed with the base URL above
-              </div>
-              {endpoints.totalEndpoints && (
-                <div style={{ color: 'white', fontSize: '0.9rem' }}>
-                  📊 Total Available Endpoints:{' '}
-                  <strong>{endpoints.totalEndpoints}</strong>
-                </div>
-              )}
-              {endpoints.note && (
-                <div
-                  style={{
-                    color: '#FF9500',
-                    fontSize: '0.9rem',
-                    marginTop: '0.5rem'
-                  }}
-                >
-                  ℹ️ {endpoints.note}
-                </div>
-              )}
-              {endpoints.timestamp && (
-                <div
-                  style={{
-                    color: '#888',
-                    fontSize: '0.8rem',
-                    marginTop: '0.5rem'
-                  }}
-                >
-                  Last updated: {new Date(endpoints.timestamp).toLocaleString()}
-                </div>
-              )}
-            </div>
-
-            {endpoints.categories ? (
-              Object.entries(endpoints.categories).map(
-                ([category, endpointList]) =>
-                  renderEndpointGroup(
-                    category.charAt(0).toUpperCase() + category.slice(1),
-                    endpointList
-                  )
-              )
-            ) : endpoints.fallback ? (
-              <div>
-                <div
-                  style={{
-                    background: 'rgba(255,149,0,0.1)',
-                    border: '1px solid rgba(255,149,0,0.3)',
-                    borderRadius: '8px',
-                    padding: '1rem',
-                    marginBottom: '2rem'
-                  }}
-                >
-                  <div style={{ color: '#FF9500', fontWeight: 'bold' }}>
-                    ⚠️ Using Fallback Data
-                  </div>
-                  <div style={{ color: '#888', fontSize: '0.9rem' }}>
-                    Could not load dynamic endpoints. Showing basic fallback
-                    information.
-                  </div>
-                </div>
-                {Object.entries(endpoints).map(([category, endpointList]) =>
-                  category !== 'error' &&
-                  category !== 'fallback' &&
-                  Array.isArray(endpointList)
-                    ? renderEndpointGroup(category, endpointList)
-                    : null
-                )}
-              </div>
-            ) : (
-              <div
-                style={{ color: '#888', textAlign: 'center', padding: '2rem' }}
-              >
-                Unexpected data format received
-              </div>
-            )}
-
-            <div
-              style={{
-                marginTop: '3rem',
-                padding: '1rem',
-                background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '8px'
-              }}
-            >
-              <h4 style={{ color: 'white', margin: '0 0 0.5rem 0' }}>
-                Additional Information
-              </h4>
-              <div style={{ color: '#888', fontSize: '0.9rem' }}>
-                <p>• All responses are in JSON format</p>
-                <p>• Rate limiting may apply to prevent abuse</p>
-                <p>
-                  • Parameters in curly braces {'{}'} should be replaced with
-                  actual values
-                </p>
-                <p>• Some endpoints may require authentication in the future</p>
-                <p>
-                  • For detailed parameter information, test endpoints directly
-                  or contact the API team
-                </p>
-                {endpoints.version && (
-                  <p>
-                    • API Version: <strong>{endpoints.version}</strong>
-                  </p>
-                )}
-              </div>
-            </div>
+              {baseUrl}
+            </code>
           </div>
-        ) : (
-          <div style={{ color: '#888', textAlign: 'center', padding: '2rem' }}>
-            No documentation available
+          <div>
+            <div
+              className='muted text-uppercase'
+              style={{ fontSize: '0.75rem', letterSpacing: '0.08em' }}
+            >
+              API Version
+            </div>
+            <strong style={{ color: 'var(--color-primary-5)' }}>
+              v{endpoints?.version || '1.2.0'}
+            </strong>
+          </div>
+          <div>
+            <div
+              className='muted text-uppercase'
+              style={{ fontSize: '0.75rem', letterSpacing: '0.08em' }}
+            >
+              Available Endpoints
+            </div>
+            <strong>{endpoints?.totalEndpoints ?? '—'}</strong>
+          </div>
+          <div>
+            <div
+              className='muted text-uppercase'
+              style={{ fontSize: '0.75rem', letterSpacing: '0.08em' }}
+            >
+              Format & Rate Limit
+            </div>
+            <span>JSON • 180 req/min</span>
+          </div>
+        </div>
+
+        {/* Filter & Search Bar */}
+        {categories.length > 0 && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              alignItems: 'center',
+              marginBottom: '1.5rem'
+            }}
+          >
+            <input
+              type='text'
+              placeholder='Filter endpoints by path or description...'
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              style={{
+                flex: '1 1 260px',
+                padding: '0.5rem 0.75rem',
+                background: 'rgba(0, 0, 0, 0.45)',
+                border: '1px solid var(--color-primary-3)',
+                color: 'var(--color-text-light)'
+              }}
+            />
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+              <button
+                onClick={() => setSelectedCategory('all')}
+                className={`button ${selectedCategory === 'all' ? '--active' : ''}`}
+                style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+              >
+                All ({endpoints?.totalEndpoints || 0})
+              </button>
+              {categories.map(([cat, list]) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`button ${selectedCategory === cat ? '--active' : ''}`}
+                  style={{
+                    padding: '0.35rem 0.75rem',
+                    fontSize: '0.8rem',
+                    textTransform: 'uppercase'
+                  }}
+                >
+                  {cat} ({list.length})
+                </button>
+              ))}
+            </div>
           </div>
         )}
+
+        {loading && (
+          <div className='loading-bar' style={{ margin: '2rem 0' }} />
+        )}
+
+        {!loading && endpoints?.error && (
+          <div
+            style={{
+              padding: '1.25rem',
+              border: '1px solid var(--color-negative, #ff3333)',
+              background: 'rgba(255, 51, 51, 0.08)',
+              color: 'var(--color-negative, #ff3333)'
+            }}
+          >
+            <i
+              className='icarus-terminal-warning'
+              style={{ marginRight: '0.5rem' }}
+            />
+            {endpoints.error}
+          </div>
+        )}
+
+        {!loading &&
+          filteredCategories.map(([category, endpointList]) => (
+            <div key={category} style={{ marginBottom: '2rem' }}>
+              <div className='heading--with-underline'>
+                <h2 className='text-uppercase' style={{ fontSize: '1.1rem' }}>
+                  {category}
+                </h2>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  marginTop: '0.75rem'
+                }}
+              >
+                {endpointList.map(endpoint => {
+                  const isOpen = activePath === endpoint.path
+                  const params = extractParams(endpoint.path)
+                  const resolvedPath = buildResolvedPath(
+                    endpoint.path,
+                    paramValues
+                  )
+
+                  return (
+                    <div
+                      key={`${endpoint.method}:${endpoint.path}`}
+                      style={{
+                        border: isOpen
+                          ? '1px solid var(--color-primary-5)'
+                          : '1px solid var(--color-primary-2)',
+                        background: isOpen
+                          ? 'rgba(255, 113, 0, 0.07)'
+                          : 'rgba(0, 0, 0, 0.35)'
+                      }}
+                    >
+                      <div
+                        onClick={() => toggleTryPanel(endpoint)}
+                        style={{
+                          padding: '0.75rem 1rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '0.85rem',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <span
+                          style={{
+                            ...getMethodStyle(endpoint.method),
+                            padding: '0.2rem 0.55rem',
+                            fontSize: '0.75rem',
+                            fontWeight: 'bold',
+                            letterSpacing: '0.06em',
+                            minWidth: '52px',
+                            textAlign: 'center'
+                          }}
+                        >
+                          {endpoint.method}
+                        </span>
+                        <code
+                          style={{
+                            fontFamily: 'monospace',
+                            color: 'var(--color-primary-5)',
+                            fontSize: '0.95rem',
+                            wordBreak: 'break-all'
+                          }}
+                        >
+                          {endpoint.path}
+                        </code>
+                        <span
+                          className='muted'
+                          style={{ flex: '1 1 220px', fontSize: '0.88rem' }}
+                        >
+                          {endpoint.description}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '0.78rem',
+                            color: 'var(--color-info, #0dd3ff)',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.05em'
+                          }}
+                        >
+                          {isOpen ? 'Close ▲' : 'Try It ▼'}
+                        </span>
+                      </div>
+
+                      {isOpen && (
+                        <div
+                          style={{
+                            borderTop: '1px dashed var(--color-primary-3)',
+                            padding: '1rem',
+                            background: 'rgba(0, 0, 0, 0.45)'
+                          }}
+                        >
+                          {params.length > 0 && (
+                            <div
+                              style={{
+                                display: 'grid',
+                                gridTemplateColumns:
+                                  'repeat(auto-fit, minmax(200px, 1fr))',
+                                gap: '0.75rem',
+                                marginBottom: '0.85rem'
+                              }}
+                            >
+                              {params.map(param => (
+                                <div key={param}>
+                                  <label
+                                    className='muted text-uppercase'
+                                    style={{
+                                      display: 'block',
+                                      fontSize: '0.72rem',
+                                      marginBottom: '0.25rem'
+                                    }}
+                                  >
+                                    {param}
+                                  </label>
+                                  <input
+                                    type='text'
+                                    value={paramValues[param] || ''}
+                                    onChange={e =>
+                                      setParamValues(prev => ({
+                                        ...prev,
+                                        [param]: e.target.value
+                                      }))
+                                    }
+                                    style={{
+                                      width: '100%',
+                                      padding: '0.4rem 0.6rem',
+                                      background: 'rgba(0, 0, 0, 0.6)',
+                                      border:
+                                        '1px solid var(--color-primary-3)',
+                                      color: 'var(--color-text-light)'
+                                    }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              flexWrap: 'wrap',
+                              gap: '0.75rem',
+                              marginBottom: '0.75rem'
+                            }}
+                          >
+                            <button
+                              onClick={() => executeEndpoint(endpoint)}
+                              disabled={tryLoading}
+                              className='button'
+                              style={{ padding: '0.4rem 1rem' }}
+                            >
+                              {tryLoading ? 'Sending...' : 'Send Request'}
+                            </button>
+                            <code
+                              className='muted'
+                              style={{
+                                fontSize: '0.82rem',
+                                wordBreak: 'break-all'
+                              }}
+                            >
+                              curl -s &quot;{baseUrl}
+                              {resolvedPath}&quot;
+                            </code>
+                          </div>
+
+                          {tryResult && (
+                            <div style={{ marginTop: '0.75rem' }}>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  gap: '1rem',
+                                  alignItems: 'center',
+                                  marginBottom: '0.4rem',
+                                  fontSize: '0.82rem'
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    color: tryResult.ok
+                                      ? 'var(--color-positive, #89ff52)'
+                                      : 'var(--color-negative, #ff3333)',
+                                    fontWeight: 'bold'
+                                  }}
+                                >
+                                  HTTP {tryResult.status}
+                                </span>
+                                <span className='muted'>
+                                  {tryResult.durationMs}ms
+                                </span>
+                              </div>
+                              <pre
+                                style={{
+                                  maxHeight: '320px',
+                                  overflow: 'auto',
+                                  padding: '0.75rem',
+                                  margin: 0,
+                                  background: 'rgba(0, 0, 0, 0.7)',
+                                  border: '1px solid var(--color-primary-2)',
+                                  fontSize: '0.8rem',
+                                  color: 'var(--color-text-light)',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word'
+                                }}
+                              >
+                                {tryResult.body}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
       </div>
     </Layout>
   )

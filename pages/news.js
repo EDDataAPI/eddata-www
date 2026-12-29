@@ -71,10 +71,7 @@ function News(_props) {
               className='home__news-article-body'
               style={{ marginBottom: '1rem', padding: '1rem' }}
             >
-              <p
-                className='muted text-center'
-                style={{ color: '#4CAF50', fontSize: '0.9rem' }}
-              >
+              <p className='muted text-center' style={{ fontSize: '0.9rem' }}>
                 <i
                   className='icarus-terminal-info'
                   style={{ marginRight: '.5rem' }}
@@ -84,48 +81,65 @@ function News(_props) {
             </div>
           )}
           {galnetNews && galnetNews.length > 0 ? (
-            galnetNews.map((newsItem, i) => (
-              <Fragment key={`galnet-news-item-${i}}`}>
-                {(articleSlug === undefined ||
-                  articleSlug === newsItem.slug) && (
-                  <div
-                    id={newsItem.slug}
-                    key={newsItem.url}
-                    style={{
-                      marginBottom: '2rem',
-                      paddingBottom: '1rem',
-                      borderBottom: '.2rem dashed var(--color-primary-darkest)'
-                    }}
-                  >
-                    <div className='home__news-article-body'>
-                      <Image
-                        src={newsItem.image}
-                        width={800}
-                        height={450}
-                        alt='News article headline'
-                        className='home__news-headline-image'
-                        priority
-                      />
-                      <div className='home__news-article-text scrollable'>
-                        <h3 className='home__news-article-headline'>
-                          {newsItem.title}
-                        </h3>
-                        <p className='muted text-uppercase'>
-                          <a
-                            target='_blank'
-                            href={`https://www.elitedangerous.com/news/galnet/${newsItem.slug}`}
-                            rel='noreferrer'
-                          >
-                            Galnet {newsItem.date}{' '}
-                          </a>
-                        </p>
-                        <Markdown>{`${newsItem.text.replaceAll('\n', '\n\n')}`}</Markdown>
+            galnetNews.map((newsItem, i) => {
+              const slug = newsItem.slug || newsItem.id || `article-${i}`
+              const bodyText = (
+                newsItem.text ||
+                newsItem.content ||
+                newsItem.body ||
+                ''
+              )
+                .replaceAll('\r\n', '\n')
+                .replaceAll('\n', '\n\n')
+              const galnetHref = newsItem.slug
+                ? `https://www.elitedangerous.com/news/galnet/${newsItem.slug}`
+                : 'https://www.elitedangerous.com/news/galnet'
+
+              return (
+                <Fragment key={`galnet-news-item-${slug}`}>
+                  {(articleSlug === undefined || articleSlug === slug) && (
+                    <div
+                      id={slug}
+                      style={{
+                        marginBottom: '2rem',
+                        paddingBottom: '1rem',
+                        borderBottom:
+                          '.2rem dashed var(--color-primary-darkest)'
+                      }}
+                    >
+                      <div className='home__news-article-body'>
+                        {newsItem.image && (
+                          <Image
+                            src={newsItem.image}
+                            width={800}
+                            height={450}
+                            alt={newsItem.title || 'News article headline'}
+                            className='home__news-headline-image'
+                            priority={i === 0}
+                          />
+                        )}
+                        <div className='home__news-article-text scrollable'>
+                          <h3 className='home__news-article-headline'>
+                            {newsItem.title}
+                          </h3>
+                          <p className='muted text-uppercase'>
+                            <a
+                              target='_blank'
+                              href={galnetHref}
+                              rel='noreferrer'
+                            >
+                              Galnet{' '}
+                              {newsItem.date || newsItem.publishedAt || ''}{' '}
+                            </a>
+                          </p>
+                          {bodyText && <Markdown>{bodyText}</Markdown>}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </Fragment>
-            ))
+                  )}
+                </Fragment>
+              )
+            })
           ) : galnetNews !== undefined ? (
             <div
               className='home__news-article-body'
@@ -197,21 +211,21 @@ function News(_props) {
               </div>
               <ul style={{ margin: '1rem 0' }}>
                 {galnetNews
-                  .filter(a => a.slug !== articleSlug)
-                  .map((nextNewsItem, _j) => (
-                    <li
-                      key={nextNewsItem.url}
-                      className='text-uppercase'
-                      style={{ marginTop: '.5rem' }}
-                    >
-                      <Link
-                        scroll={false}
-                        href={`/news?article=${nextNewsItem.slug}`}
+                  .filter(a => (a.slug || a.id) !== articleSlug)
+                  .map((nextNewsItem, j) => {
+                    const nextSlug = nextNewsItem.slug || nextNewsItem.id || j
+                    return (
+                      <li
+                        key={nextNewsItem.url || nextSlug}
+                        className='text-uppercase'
+                        style={{ marginTop: '.5rem' }}
                       >
-                        {nextNewsItem.title}
-                      </Link>
-                    </li>
-                  ))}
+                        <Link scroll={false} href={`/news?article=${nextSlug}`}>
+                          {nextNewsItem.title}
+                        </Link>
+                      </li>
+                    )
+                  })}
               </ul>
             </div>
           )}
