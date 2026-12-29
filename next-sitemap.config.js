@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: process.env.SITE_URL || 'https://eddata.dev',
+  siteUrl: process.env.SITE_URL || 'https://eddata.app',
   generateRobotsTxt: false, // robots.txt manually maintained
   generateIndexSitemap: false,
   exclude: [

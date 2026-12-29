@@ -144,11 +144,11 @@ const nextConfig = {
         key: 'Content-Security-Policy',
         value: [
           "default-src 'self'",
-          "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://static.cloudflareinsights.com",
+          "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: https:",
           "font-src 'self' data:",
-          "connect-src 'self' https://eddata.dev https://*.eddata.dev https://cloudflareinsights.com",
+          "connect-src 'self' https://eddata.app https://*.eddata.app",
           "frame-ancestors 'none'",
           "base-uri 'self'"
         ].join('; ')
