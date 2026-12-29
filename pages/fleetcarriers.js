@@ -160,11 +160,15 @@ function FleetCarriers() {
                             </StationIcon>
                           </td>
                           <td>
-                            <Link
-                              href={`/system/${carrier.systemName?.replaceAll(' ', '_')}`}
-                            >
-                              {carrier.systemName}
-                            </Link>
+                            {carrier.systemName ? (
+                              <Link
+                                href={`/system/${carrier.systemName.replaceAll(' ', '_')}`}
+                              >
+                                {carrier.systemName}
+                              </Link>
+                            ) : (
+                              <span className='text-muted'>Unknown</span>
+                            )}
                           </td>
                           <td>
                             {carrier.carrierDockingAccess ? (

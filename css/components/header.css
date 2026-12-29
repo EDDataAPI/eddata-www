@@ -176,66 +176,68 @@ header {
 .header__search-input {
   position: relative;
   margin-right: 0.25rem;
-  top: 0.1rem;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.85rem;
+  border-radius: 2rem;
+  background-color: var(--color-primary-1);
+  outline: 0.175rem solid var(--color-primary-2);
+  transition:
+    outline-color 0.2s,
+    background 0.2s;
   z-index: 100;
 }
 
+.header__search-input:hover {
+  outline-color: var(--color-primary-3);
+}
+
+.header__search-input:focus-within {
+  background: linear-gradient(
+    to top,
+    var(--color-primary-2) -50%,
+    var(--color-primary-1) 100%
+  );
+  outline-color: var(--color-primary-5);
+}
+
 .header__search-input input {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   line-height: 1.25rem;
-  padding: 0.35rem 0.75rem 0.35rem 2.75rem;
+  padding: 0.35rem 0;
   text-align: left;
   box-sizing: border-box;
   border-width: 0;
-  border-radius: 2rem;
   font-family: 'Jura';
   font-weight: bold;
-  width: 0rem;
-  color: transparent;
-  transition: 0.5s;
-  transition-property: width;
+  width: 11rem;
+  color: var(--color-text-light);
+  transition: width 0.3s;
   background-color: transparent;
   outline: none;
 }
 
 .header__search-input .icon {
-  position: absolute;
-  display: flex;
+  position: static;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  width: 1.6rem;
-  left: 0.65rem;
-  top: 0;
-  font-size: 1.15rem;
+  flex-shrink: 0;
+  font-size: 1.1rem;
   line-height: 1;
-  z-index: 10000;
   pointer-events: none;
   color: var(--color-primary-5);
 }
 
-.header__search-input .icon:has(+ input:hover),
+.header__search-input:hover .icon,
 .header__search-input:focus-within .icon {
   color: var(--color-primary-5);
   text-shadow: 0 0 0.75rem;
 }
 
-.header__search-input input:hover,
 .header__search-input input:focus {
-  color: var(--color-text-light);
-  background-color: var(--color-primary-1);
-  outline: 0.175rem solid var(--color-primary-2);
-}
-
-.header__search-input input:hover,
-.header__search-input input:focus {
-  outline: 0.175rem solid var(--color-primary-5);
-}
-
-.header__search-input input:focus {
-  width: 18rem;
-  padding-left: 2.75rem;
+  width: 16rem;
 }
 
 .header__search-results {

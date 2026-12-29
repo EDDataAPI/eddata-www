@@ -24,7 +24,13 @@ function About({ toggle }) {
   }, [])
 
   return (
-    <div style={{ maxWidth: '58rem', padding: '0.5rem 1rem 4rem 1rem' }}>
+    <div
+      style={{
+        width: '100%',
+        boxSizing: 'border-box',
+        padding: '0.5rem 1.5rem 4rem 1.5rem'
+      }}
+    >
       <p>
         EDData OS v{Package.version}
         <span className='muted'>{' | '}</span>
@@ -80,7 +86,8 @@ function About({ toggle }) {
         style={{
           display: 'flex',
           flexWrap: 'wrap',
-          gap: '0.6rem',
+          gap: '0.5rem',
+          alignItems: 'center',
           margin: '1rem 0 1.5rem 0'
         }}
       >

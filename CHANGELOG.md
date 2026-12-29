@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.3.2)
+- Converted header search pill to a flexbox layout so the magnifying glass icon can never overlap the `"Search"` placeholder.
+- Expanded `components/about.js` to full HUD width (`width: 100%`) so all 6 resource buttons sit on a single row on desktop.
+- Guarded missing `systemName` on `/fleetcarriers` to render `Unknown` instead of linking to `/system/undefined`.
+
 ### Fixed (1.3.1)
 - Fixed `.button` layout (`display: inline-flex`, `white-space: nowrap`) and header navigation flex row so buttons never wrap onto two lines.
 - Expanded `/api-docs` and `/status` to full HUD width (`width: 100%`) and moved action buttons outside `.heading--with-underline` mask so `Refresh` & `Live Uptime Monitor` render at full contrast.

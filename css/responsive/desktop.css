@@ -51,31 +51,9 @@
     margin-right: 0.5rem;
   }
 
-  .header__search-input--always-visible input {
-    color: var(--color-text-light);
-    background-color: var(--color-primary-1);
-    outline: 0.175rem solid var(--color-primary-2);
-    transition: all 0.2s;
-  }
-
-  .header__search-input--always-visible input:hover {
-    outline: 0.175rem solid var(--color-primary-3);
-  }
-
-  .header__search-input--always-visible input:focus {
-    background: linear-gradient(
-      to top,
-      var(--color-primary-2) -50%,
-      var(--color-primary-1) 100%
-    );
-    outline: 0.175rem solid var(--color-primary-5);
-  }
-
   .header__search-input--always-visible input,
   .header__search-input--always-visible input:focus {
     width: 13rem;
-    padding-left: 2.75rem !important;
-    text-align: left !important;
   }
 }
 
@@ -86,7 +64,7 @@
 
   .header__search-input--always-visible input,
   .header__search-input--always-visible input:focus {
-    width: 18rem;
+    width: 16rem;
   }
 }
 
