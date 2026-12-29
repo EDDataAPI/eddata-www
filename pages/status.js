@@ -147,47 +147,44 @@ export default function StatusPage() {
 
       <div
         className='fx__fade-in scrollable'
-        style={{ padding: '1rem 1.5rem 4rem 1.5rem', maxWidth: '1400px' }}
+        style={{
+          padding: '1rem 1.5rem 4rem 1.5rem',
+          width: '100%',
+          boxSizing: 'border-box'
+        }}
       >
         <div
-          className='heading--with-underline'
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: '1rem'
+            gap: '1rem',
+            borderBottom: '0.2rem solid var(--color-primary-2)',
+            paddingBottom: '0.75rem'
           }}
         >
           <h1 className='heading--with-icon' style={{ margin: 0 }}>
             <i className='icon icarus-terminal-signal' />
             System Status
           </h1>
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'nowrap' }}>
             <a
               href='https://status.eddata.app'
               target='_blank'
               rel='noopener noreferrer'
               className='button'
-              style={{ padding: '0.4rem 1rem' }}
             >
-              <i
-                className='icarus-terminal-signal'
-                style={{ marginRight: '0.4rem' }}
-              />
-              Live Uptime Monitor
+              <i className='icarus-terminal-signal' />
+              <span>Live Uptime Monitor</span>
             </a>
             <button
               onClick={loadStatusData}
               disabled={loading}
               className='button'
-              style={{ padding: '0.4rem 1rem' }}
             >
-              <i
-                className='icarus-terminal-refresh'
-                style={{ marginRight: '0.4rem' }}
-              />
-              {loading ? 'Refreshing...' : 'Refresh'}
+              <i className='icarus-terminal-refresh' />
+              <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
         </div>

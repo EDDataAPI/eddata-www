@@ -353,7 +353,7 @@ function Header() {
           ))}
         </ul>
       </div>
-      <div className='header__navigation' style={{ display: 'block' }}>
+      <div className='header__navigation'>
         <div className='header__search'>
           <label
             className='header__search-input header__search-input--always-visible'
@@ -480,6 +480,21 @@ function Header() {
             <i className='icon icarus-terminal-info' />
           </button>
         </Link>
+        <a
+          href='https://donate.goover.dev'
+          target='_blank'
+          rel='noopener noreferrer'
+          className='--no-hover is-hidden-mobile'
+        >
+          <button
+            aria-label='Donate'
+            title='Support EDData (donate.goover.dev)'
+            className='button'
+            style={{ color: 'var(--color-info, #0dd3ff)' }}
+          >
+            <i className='icon icarus-terminal-star' />
+          </button>
+        </a>
         <button
           aria-label='Settings'
           title='Settings'
@@ -547,6 +562,17 @@ function Header() {
               API Docs
             </button>
           </Link>
+          <a
+            href='https://donate.goover.dev'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='--no-hover'
+          >
+            <button aria-label='Donate' className='header__menu-item'>
+              <i className='icon icarus-terminal-star' />
+              Donate
+            </button>
+          </a>
           <button
             aria-label='Toggle Fullscreen'
             className='--no-hover header__menu-item'

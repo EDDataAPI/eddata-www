@@ -178,33 +178,30 @@ export default function ApiDocsPage() {
 
       <div
         className='fx__fade-in scrollable'
-        style={{ padding: '1rem 1.5rem 4rem 1.5rem', maxWidth: '1400px' }}
+        style={{
+          padding: '1rem 1.5rem 4rem 1.5rem',
+          width: '100%',
+          boxSizing: 'border-box'
+        }}
       >
         <div
-          className='heading--with-underline'
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: '1rem'
+            gap: '1rem',
+            borderBottom: '0.2rem solid var(--color-primary-2)',
+            paddingBottom: '0.75rem'
           }}
         >
           <h1 className='heading--with-icon' style={{ margin: 0 }}>
             <i className='icon icarus-terminal-table-inspector' />
             API Documentation
           </h1>
-          <button
-            onClick={loadEndpoints}
-            disabled={loading}
-            className='button'
-            style={{ padding: '0.4rem 1rem' }}
-          >
-            <i
-              className='icarus-terminal-refresh'
-              style={{ marginRight: '0.4rem' }}
-            />
-            {loading ? 'Refreshing...' : 'Refresh'}
+          <button onClick={loadEndpoints} disabled={loading} className='button'>
+            <i className='icarus-terminal-refresh' />
+            <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
           </button>
         </div>
 
@@ -293,11 +290,18 @@ export default function ApiDocsPage() {
                 color: 'var(--color-text-light)'
               }}
             />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '0.35rem',
+                alignItems: 'center'
+              }}
+            >
               <button
                 onClick={() => setSelectedCategory('all')}
-                className={`button ${selectedCategory === 'all' ? '--active' : ''}`}
-                style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                className={`button ${selectedCategory === 'all' ? 'button--active' : ''}`}
+                style={{ padding: '0.35rem 0.85rem', fontSize: '0.82rem' }}
               >
                 All ({endpoints?.totalEndpoints || 0})
               </button>
@@ -305,10 +309,10 @@ export default function ApiDocsPage() {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`button ${selectedCategory === cat ? '--active' : ''}`}
+                  className={`button ${selectedCategory === cat ? 'button--active' : ''}`}
                   style={{
-                    padding: '0.35rem 0.75rem',
-                    fontSize: '0.8rem',
+                    padding: '0.35rem 0.85rem',
+                    fontSize: '0.82rem',
                     textTransform: 'uppercase'
                   }}
                 >

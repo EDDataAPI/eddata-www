@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.3.1)
+- Fixed `.button` layout (`display: inline-flex`, `white-space: nowrap`) and header navigation flex row so buttons never wrap onto two lines.
+- Expanded `/api-docs` and `/status` to full HUD width (`width: 100%`) and moved action buttons outside `.heading--with-underline` mask so `Refresh` & `Live Uptime Monitor` render at full contrast.
+- Replaced floating `DonateButton` overlay with a native ED HUD Donate button directly in the header navigation bar linking to `https://donate.goover.dev`.
+- Fixed header search input left-alignment and padding (`padding-left: 2.75rem`) so the magnifying glass icon never overlaps `"Search"`.
+
 ### Changed (1.3.0)
 - Redesigned `/api-docs` in the Elite Dangerous HUD theme with category/search filters and an interactive "Try It" request runner + `curl` snippet per endpoint.
 - Redesigned `/status` in the Elite Dangerous HUD theme, reconciled live database counts with cached stats, removed neon colors/emojis, and added a direct link to `https://status.eddata.app` (Uptime Kuma).

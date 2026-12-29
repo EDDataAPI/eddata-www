@@ -73,8 +73,9 @@
 
   .header__search-input--always-visible input,
   .header__search-input--always-visible input:focus {
-    width: 12rem;
-    padding-left: 2.6rem;
+    width: 13rem;
+    padding-left: 2.75rem !important;
+    text-align: left !important;
   }
 }
 

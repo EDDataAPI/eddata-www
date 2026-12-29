@@ -1,21 +1,25 @@
 .button {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
   background: var(--color-primary-2);
   color: var(--color-primary-5);
-  border: 0.15rem solid var(--color-primary-2);
-  border-color: transparent;
+  border: 0.15rem solid transparent;
   border-radius: 0.1rem;
-  font-size: 1rem;
-  line-height: 2rem;
-  padding: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.4rem;
   font-family: 'Jura', sans-serif;
-  margin: 0.25rem;
-  padding: 0.25rem 1rem;
+  margin: 0.15rem;
+  padding: 0.4rem 1.1rem;
   pointer-events: all;
   text-shadow:
     1.1px 0 1.5rem,
     -1.1px 0 1.5rem;
   text-transform: uppercase;
+  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -23,19 +27,18 @@
   transition-property: width, color, background-color;
   clip-path: polygon(
     0 0,
-    calc(100% - 1rem) 0,
-    100% 1rem,
+    calc(100% - 0.75rem) 0,
+    100% 0.75rem,
     100% 100%,
-    1rem 100%,
-    0 calc(100% - 1rem)
+    0.75rem 100%,
+    0 calc(100% - 0.75rem)
   );
   outline: 0;
 }
-/* 
+
 a.button {
-  border-bottom-color: transparent !important;
-  border-bottom: 0 !important;
-} */
+  border-bottom: none !important;
+}
 
 .button::before {
   content: '';
