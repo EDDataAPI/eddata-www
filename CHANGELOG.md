@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.4.0)
+- Added `/mining` (**Mining Hotspot Finder**) page (`pages/mining.js`) with mineral, reference system, max distance, ring type, reserve level, and minimum hotspot count filters alongside live top sell stations.
+- Added Mining quick-access link in `components/header.js` (desktop toolbar & mobile menu).
+
 ### Fixed (1.3.8)
 - Allowed private RFC1918/loopback IPs in `/api/metrics` so internal Docker Prometheus scrapes succeed even when Next.js sets `x-forwarded-for` to the container IP, while still returning `403 Forbidden` for public external traffic.
 
