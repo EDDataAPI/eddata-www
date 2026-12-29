@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.3.3)
+- Removed the `max-width: 45rem` cap on `.heading--with-underline` so `/about` and all full-width HUD pages span the entire viewport width cleanly.
+
 ### Fixed (1.3.2)
 - Converted header search pill to a flexbox layout so the magnifying glass icon can never overlap the `"Search"` placeholder.
 - Expanded `components/about.js` to full HUD width (`width: 100%`) so all 6 resource buttons sit on a single row on desktop.
