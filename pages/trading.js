@@ -36,7 +36,7 @@ function Trading() {
       description='Best trading opportunities in Elite Dangerous'
     >
       <Head>
-        <link rel='canonical' href='https://eddata.dev/trading' />
+        <link rel='canonical' href='https://eddata.app/trading' />
       </Head>
       <div className='fx__fade-in scrollable' style={{ padding: '1rem' }}>
         <div className='heading--with-underline'>

@@ -51,7 +51,7 @@ function News(_props) {
       description='EDData is companion software for the game Elite Dangerous'
     >
       <Head>
-        <link rel='canonical' href='https://eddata.dev/news' />
+        <link rel='canonical' href='https://eddata.app/news' />
       </Head>
       <div className='fx__fade-in'>
         <div

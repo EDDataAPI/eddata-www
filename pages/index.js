@@ -107,7 +107,7 @@ function Home() {
       description='EDData is companion software for the game Elite Dangerous'
     >
       <Head>
-        <link rel='canonical' href='https://eddata.dev/' />
+        <link rel='canonical' href='https://eddata.app/' />
       </Head>
       <div className='home fx__fade-in scrollable'>
         <div className='home__news-feed'>

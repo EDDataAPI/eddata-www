@@ -62,7 +62,7 @@ function FleetCarriers() {
       description='Browse all Fleet Carriers in Elite Dangerous'
     >
       <Head>
-        <link rel='canonical' href='https://eddata.dev/fleetcarriers' />
+        <link rel='canonical' href='https://eddata.app/fleetcarriers' />
       </Head>
       <div className='fx__fade-in scrollable' style={{ padding: '1rem' }}>
         <div className='heading--with-underline'>

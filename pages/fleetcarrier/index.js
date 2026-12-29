@@ -39,7 +39,7 @@ function FleetCarrier() {
       ]}
     >
       <Head>
-        <link rel='canonical' href='https://eddata.dev/fleetcarrier' />
+        <link rel='canonical' href='https://eddata.app/fleetcarrier' />
       </Head>
       <div className='fx__fade-in' onClick={updateFleetCarrier}>
         <div className='heading--with-underline'>

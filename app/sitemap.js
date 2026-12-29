@@ -3,7 +3,7 @@ import { getCommoditiesWithPricing } from 'lib/commodities'
 export default async function sitemap() {
   const sitemap = [
     {
-      url: 'https://eddata.dev',
+      url: 'https://eddata.app',
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1

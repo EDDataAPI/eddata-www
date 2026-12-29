@@ -1,6 +1,6 @@
 /**
  * API Proxy to handle CORS issues with eddata API
- * Proxies requests from /api/proxy/* to https://api.eddata.dev/*
+ * Proxies requests from /api/proxy/* to https://api.eddata.app/*
  */
 
 import { API_BASE_URL } from '../../../lib/consts'
