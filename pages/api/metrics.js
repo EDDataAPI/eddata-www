@@ -48,6 +48,11 @@ export default async function handler(req, res) {
     return res.status(405).end()
   }
 
+  // Restrict Prometheus metrics to direct internal Docker network scrapes
+  if (req.headers['x-forwarded-for']) {
+    return res.status(403).json({ error: 'Forbidden' })
+  }
+
   const { registry } = getMetricsStore()
   const metrics = await registry.metrics()
 
