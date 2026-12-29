@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security (1.3.5)
+- Removed the publicly exposed debug page `pages/_test.js` and its sitemap exclusion.
+
+### Changed (1.3.5)
+- Removed orphaned `components/donate-button.js` (replaced by the native header Donate button).
+- Removed unused dependencies (`@react-three/fiber`, `beasties`) and moved `cross-env` to `devDependencies`.
+
 ### Added (1.3.4)
 - Added direct `OpenAPI 3.1 JSON` and `OpenAPI 3.1 YAML` buttons on `/api-docs` linking to `https://api.eddata.app/openapi.json` and `/openapi.yaml`.
 

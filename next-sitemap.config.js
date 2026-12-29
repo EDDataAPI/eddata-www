@@ -10,8 +10,7 @@ module.exports = {
     '/_document',
     '/_error',
     '/404',
-    '/500',
-    '/_test'
+    '/500'
   ],
   changefreq: 'daily',
   priority: 0.7,
