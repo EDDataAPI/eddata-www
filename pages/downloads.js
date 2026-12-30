@@ -39,11 +39,15 @@ function Downloads() {
           const dbs = Object.entries(data?.databases || {}).map(
             ([name, info]) => {
               const displayName = name.endsWith('.db') ? name : `${name}.db`
+              const sizeMb =
+                typeof info?.estimatedSizeMB === 'number'
+                  ? info.estimatedSizeMB
+                  : typeof info?.sizeMB === 'number'
+                    ? info.sizeMB
+                    : null
               const sizeBytes =
                 info?.size ||
-                (typeof info?.sizeMB === 'number'
-                  ? Math.round(info.sizeMB * 1024 * 1024)
-                  : 0)
+                (sizeMb !== null ? Math.round(sizeMb * 1024 * 1024) : 0)
               const tables =
                 info?.tables && Object.keys(info.tables).length > 0
                   ? info.tables

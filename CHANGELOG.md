@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.5.2)
+- Read `estimatedSizeMB` in `pages/downloads.js` so disk space displays cleanly under `systems.db`, `stations.db`, and `trade.db`.
+
 ### Fixed (1.5.1)
 - Styled `input[type='number']` in `css/components/trading.css` to match dark HUD text/select inputs across `/mining`, `/trading`, and `/shipyard`.
 - Wrapped tables on `/mining`, `/shipyard`, `/trading` (Trade Loops), and `/system/[name]/rings` in the standard `rc-table data-table data-table--striped` container with `box-sizing: border-box` and `overflow-x: auto` to eliminate right-edge horizontal clipping and unstyled headers.
