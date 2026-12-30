@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.6.0)
+- Added dedicated **`/cockpit`** page showcasing **EDData Cockpit** (Pure-Rust Tauri v2 Windows companion app & second-screen HUD) with direct GitHub Releases download links.
+- Added **EDData Cockpit** overview and complete **EDData Discord Bot** documentation (all 16 slash commands) inside the About / Info view (`components/about.js`), plus Live Grafana Metrics link.
+
+### Changed (1.6.0)
+- Promoted **🔥 Hot Trades** above Galnet News on the home page (`pages/index.js`) so live top trade spreads are immediately visible without scrolling past news articles.
+- Removed obsolete manual `scripts/deploy.js`.
+
 ### Changed (1.5.4)
 - Added human-readable Elite Dangerous ship & module display labels (`Python Mk II`, `Mandalay`, `5A Frame Shift Drive (SCO)`, etc.) in `pages/shipyard.js`.
 

@@ -111,6 +111,75 @@ function Home() {
       </Head>
       <div className='home fx__fade-in scrollable'>
         <div className='home__news-feed'>
+          <div className='home__ticker' style={{ marginBottom: '1.5rem' }}>
+            <div className='heading--with-underline'>
+              <h2 className='text-uppercase'>🔥 Hot Trades</h2>
+            </div>
+            {commodityTicker && commodityTicker.hotTrades ? (
+              <>
+                <div className='ticker-widget scrollable'>
+                  {commodityTicker.hotTrades.slice(0, 6).map((trade, i) => (
+                    <div key={`hot-trade-${i}`} className='trade-opportunity'>
+                      <div className='commodity-name text-uppercase'>
+                        {trade.commodity}
+                      </div>
+                      <div className='profit'>
+                        +{trade.profit?.toLocaleString() ?? 0} CR (
+                        {trade.profitPercent?.toFixed(1) ?? 0}%)
+                      </div>
+                      <div className='route'>
+                        <small>
+                          <span className='buy'>
+                            Buy @ {trade.buy?.price?.toLocaleString() ?? 0} CR
+                          </span>
+                          {' → '}
+                          <span className='sell'>
+                            Sell @ {trade.sell?.price?.toLocaleString() ?? 0} CR
+                          </span>
+                        </small>
+                      </div>
+                      <div className='stock-info'>
+                        <small className='text-muted'>
+                          Stock: {trade.buy?.stock?.toLocaleString() ?? 0} |
+                          Demand: {trade.sell?.demand?.toLocaleString() ?? 0}
+                        </small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  className='button button--large'
+                  style={{
+                    textAlign: 'center',
+                    display: 'block',
+                    margin: '.5rem 0 0 0'
+                  }}
+                  href='/trading'
+                >
+                  <i
+                    className='icon icarus-terminal-cargo'
+                    style={{ marginRight: '.5rem' }}
+                  />
+                  View All Trading Opportunities &amp; A↔B Loops
+                  <i
+                    className='icon icarus-terminal-chevron-right'
+                    style={{ marginLeft: '.5rem' }}
+                  />
+                </Link>
+              </>
+            ) : (
+              <div style={{ padding: '1.5rem 1rem', textAlign: 'center' }}>
+                <p className='text-muted'>
+                  <i
+                    className='icarus-terminal-alert'
+                    style={{ marginRight: '.5rem' }}
+                  />
+                  Trading data currently unavailable. Please check back later.
+                </p>
+              </div>
+            )}
+          </div>
+
           <div className='heading--with-underline'>
             <h2 className='text-uppercase'>Galnet News</h2>
           </div>
@@ -225,75 +294,6 @@ function Home() {
               </div>
             </div>
           )}
-
-          <div className='home__ticker'>
-            <div className='heading--with-underline'>
-              <h2 className='text-uppercase'>🔥 Hot Trades</h2>
-            </div>
-            {commodityTicker && commodityTicker.hotTrades ? (
-              <>
-                <div className='ticker-widget scrollable'>
-                  {commodityTicker.hotTrades.slice(0, 5).map((trade, i) => (
-                    <div key={`hot-trade-${i}`} className='trade-opportunity'>
-                      <div className='commodity-name text-uppercase'>
-                        {trade.commodity}
-                      </div>
-                      <div className='profit'>
-                        +{trade.profit?.toLocaleString() ?? 0} CR (
-                        {trade.profitPercent?.toFixed(1) ?? 0}%)
-                      </div>
-                      <div className='route'>
-                        <small>
-                          <span className='buy'>
-                            Buy @ {trade.buy?.price?.toLocaleString() ?? 0} CR
-                          </span>
-                          {' → '}
-                          <span className='sell'>
-                            Sell @ {trade.sell?.price?.toLocaleString() ?? 0} CR
-                          </span>
-                        </small>
-                      </div>
-                      <div className='stock-info'>
-                        <small className='text-muted'>
-                          Stock: {trade.buy?.stock?.toLocaleString() ?? 0} |
-                          Demand: {trade.sell?.demand?.toLocaleString() ?? 0}
-                        </small>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <Link
-                  className='button button--large'
-                  style={{
-                    textAlign: 'center',
-                    display: 'block',
-                    margin: '.5rem'
-                  }}
-                  href='/trading'
-                >
-                  <i
-                    className='icon icarus-terminal-cargo'
-                    style={{ marginRight: '.5rem' }}
-                  />
-                  View All Trading Opportunities
-                  <i
-                    className='icon icarus-terminal-chevron-right'
-                    style={{ marginLeft: '.5rem' }}
-                  />
-                </Link>
-              </>
-            ) : (
-              <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
-                <p className='text-muted'>
-                  <i
-                    className='icarus-terminal-alert'
-                    style={{ marginRight: '.5rem' }}
-                  />
-                  Trading data currently unavailable. Please check back later.
-                </p>
-              </div>
-            )}
-          </div>
         </div>
 
         <Cmdr />
