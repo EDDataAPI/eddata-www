@@ -1,6 +1,8 @@
 # Build stage on Debian 13 (Trixie) with Node.js 26
 FROM node:26-trixie-slim AS builder
 
+ENV npm_config_update_notifier=false
+
 WORKDIR /app
 
 COPY package*.json .npmrc ./

@@ -48,7 +48,10 @@ function CockpitPage() {
       <Head>
         <link rel='canonical' href='https://eddata.app/cockpit' />
       </Head>
-      <div className='fx__fade-in scrollable' style={{ padding: '1rem 1.5rem 3rem 1.5rem', maxWidth: '1100px' }}>
+      <div
+        className='fx__fade-in scrollable'
+        style={{ padding: '1rem 1.5rem 3rem 1.5rem', maxWidth: '1100px' }}
+      >
         <div className='heading--with-underline'>
           <h1 className='heading--with-icon'>
             <i className='icon icarus-terminal-ship' />
@@ -57,13 +60,21 @@ function CockpitPage() {
         </div>
 
         <p style={{ fontSize: '1.1rem', lineHeight: 1.6 }}>
-          <strong>EDData Cockpit</strong> is my lightweight, open-source Pure-Rust companion app for{' '}
-          <strong>Elite Dangerous</strong>. It watches your local game journals in real time and combines
-          the classic tactical HUD with live <strong>api.eddata.app</strong> trade, mining, colonisation,
-          and station telemetry.
+          <strong>EDData Cockpit</strong> is my lightweight, open-source
+          Pure-Rust companion app for <strong>Elite Dangerous</strong>. It
+          watches your local game journals in real time and combines the classic
+          tactical HUD with live <strong>api.eddata.app</strong> trade, mining,
+          colonisation, and station telemetry.
         </p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', margin: '1.25rem 0 2rem 0' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            margin: '1.25rem 0 2rem 0'
+          }}
+        >
           <a
             href='https://github.com/EDDataAPI/eddata-cockpit/releases/latest'
             target='_blank'
@@ -105,7 +116,9 @@ function CockpitPage() {
                 background: 'rgba(255, 113, 0, 0.04)'
               }}
             >
-              <h3 className='text-primary' style={{ marginTop: 0 }}>{f.title}</h3>
+              <h3 className='text-primary' style={{ marginTop: 0 }}>
+                {f.title}
+              </h3>
               <p style={{ marginBottom: 0 }}>{f.text}</p>
             </div>
           ))}

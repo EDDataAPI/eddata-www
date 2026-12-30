@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (1.6.0)
 - Promoted **🔥 Hot Trades** above Galnet News on the home page (`pages/index.js`) so live top trade spreads are immediately visible without scrolling past news articles.
+- Suppressed noisy `npm notice` update banners during Docker builds via `ENV npm_config_update_notifier=false`.
 - Removed obsolete manual `scripts/deploy.js`.
 
 ### Changed (1.5.4)
