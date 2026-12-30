@@ -148,9 +148,9 @@ function Trading() {
               <button
                 type='submit'
                 className='button'
-                style={{ width: '100%' }}
+                style={{ width: '100%', padding: '0 1.25rem' }}
               >
-                {loopsLoading ? 'Searching…' : 'Find Trade Loops'}
+                {loopsLoading ? 'Searching…' : 'Find Loops'}
               </button>
             </div>
           </form>

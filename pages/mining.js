@@ -318,8 +318,12 @@ function MiningPage() {
           </div>
 
           <div>
-            <button type='submit' className='button' style={{ width: '100%' }}>
-              Search Hotspots
+            <button
+              type='submit'
+              className='button'
+              style={{ width: '100%', padding: '0 1.25rem' }}
+            >
+              Search
             </button>
           </div>
         </form>

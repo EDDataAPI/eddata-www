@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.5.3)
+- Shortened search submit button labels and added horizontal padding (`padding: 0 1.25rem`) on `/mining`, `/trading`, and `/shipyard` so text never clips against the chamfered HUD button corners.
+
 ### Fixed (1.5.2)
 - Read `estimatedSizeMB` in `pages/downloads.js` so disk space displays cleanly under `systems.db`, `stations.db`, and `trade.db`.
 

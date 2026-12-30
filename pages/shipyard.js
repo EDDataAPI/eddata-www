@@ -234,8 +234,12 @@ function ShipyardPage() {
           </div>
 
           <div>
-            <button type='submit' className='button' style={{ width: '100%' }}>
-              Search Stations
+            <button
+              type='submit'
+              className='button'
+              style={{ width: '100%', padding: '0 1.25rem' }}
+            >
+              Search
             </button>
           </div>
         </form>
