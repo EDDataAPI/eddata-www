@@ -5,6 +5,17 @@ import Layout from 'components/layout'
 import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 
+function formatCatalogLabel(raw) {
+  if (!raw) {
+    return ''
+  }
+  return String(raw)
+    .replace(/^int_/, '')
+    .replace(/^hpt_/, '')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+}
+
 function formatPad(size) {
   if (size === 3) {
     return 'L'
@@ -112,7 +123,12 @@ function ShipyardPage() {
 
       <div
         className='fx__fade-in scrollable'
-        style={{ padding: '1rem 1.5rem', width: '100%', maxWidth: '100%' }}
+        style={{
+          padding: '1rem 1.5rem',
+          width: '100%',
+          maxWidth: '100%',
+          boxSizing: 'border-box'
+        }}
       >
         <div className='heading--with-underline'>
           <h1 className='heading--with-icon'>
@@ -179,7 +195,11 @@ function ShipyardPage() {
             <datalist id='shipyard-catalog'>
               {catalog.map(c => {
                 const name = mode === 'ship' ? c.shipName : c.moduleName
-                return <option key={name} value={name} />
+                return (
+                  <option key={name} value={name}>
+                    {formatCatalogLabel(name)}
+                  </option>
+                )
               })}
             </datalist>
           </div>
@@ -231,40 +251,53 @@ function ShipyardPage() {
         )}
 
         {results.length > 0 && (
-          <table className='table--animated' style={{ width: '100%' }}>
-            <thead>
-              <tr>
-                <th>Station</th>
-                <th>System</th>
-                <th>Type</th>
-                <th>Pad</th>
-                <th style={{ textAlign: 'right' }}>Arrival</th>
-                <th style={{ textAlign: 'right' }}>Distance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map(r => (
-                <tr key={r.marketId}>
-                  <td>{r.stationName}</td>
-                  <td>
-                    <Link href={`/system/${encodeURIComponent(r.systemName)}`}>
-                      {r.systemName}
-                    </Link>
-                  </td>
-                  <td>{r.stationType || '—'}</td>
-                  <td>{formatPad(r.maxLandingPadSize)}</td>
-                  <td style={{ textAlign: 'right' }}>
-                    {Number.isFinite(r.distanceToArrival)
-                      ? `${Math.round(r.distanceToArrival).toLocaleString()} Ls`
-                      : '—'}
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    {r.distance !== null ? `${r.distance} Ly` : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div
+            className='rc-table data-table data-table--striped'
+            style={{ overflowX: 'auto', width: '100%' }}
+          >
+            <div className='rc-table-container'>
+              <div className='rc-table-content'>
+                <table style={{ width: '100%' }}>
+                  <thead className='rc-table-thead'>
+                    <tr>
+                      <th style={{ textAlign: 'left' }}>Station</th>
+                      <th style={{ textAlign: 'left' }}>System</th>
+                      <th style={{ textAlign: 'left' }}>Type</th>
+                      <th style={{ textAlign: 'center' }}>Pad</th>
+                      <th style={{ textAlign: 'right' }}>Arrival</th>
+                      <th style={{ textAlign: 'right' }}>Distance</th>
+                    </tr>
+                  </thead>
+                  <tbody className='rc-table-tbody'>
+                    {results.map(r => (
+                      <tr key={r.marketId}>
+                        <td>{r.stationName}</td>
+                        <td>
+                          <Link
+                            href={`/system/${encodeURIComponent(r.systemName)}`}
+                          >
+                            {r.systemName}
+                          </Link>
+                        </td>
+                        <td>{r.stationType || '—'}</td>
+                        <td style={{ textAlign: 'center' }}>
+                          {formatPad(r.maxLandingPadSize)}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          {Number.isFinite(r.distanceToArrival)
+                            ? `${Math.round(r.distanceToArrival).toLocaleString()} Ls`
+                            : '—'}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          {r.distance !== null ? `${r.distance} Ly` : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </Layout>

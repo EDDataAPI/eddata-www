@@ -129,7 +129,32 @@ function News(_props) {
                               rel='noreferrer'
                             >
                               Galnet{' '}
-                              {newsItem.date || newsItem.publishedAt || ''}{' '}
+                              {(() => {
+                                const raw =
+                                  newsItem.date || newsItem.publishedAt || ''
+                                if (!raw) {
+                                  return ''
+                                }
+                                const dt = new Date(raw)
+                                if (Number.isNaN(dt.getTime())) {
+                                  return raw
+                                }
+                                const months = [
+                                  'JAN',
+                                  'FEB',
+                                  'MAR',
+                                  'APR',
+                                  'MAY',
+                                  'JUN',
+                                  'JUL',
+                                  'AUG',
+                                  'SEP',
+                                  'OCT',
+                                  'NOV',
+                                  'DEC'
+                                ]
+                                return `${String(dt.getUTCDate()).padStart(2, '0')} ${months[dt.getUTCMonth()]} ${dt.getUTCFullYear() + 1286}`
+                              })()}{' '}
                             </a>
                           </p>
                           {bodyText && <Markdown>{bodyText}</Markdown>}

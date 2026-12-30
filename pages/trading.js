@@ -156,54 +156,74 @@ function Trading() {
           </form>
 
           {loops.length > 0 && (
-            <table className='table--animated' style={{ width: '100%' }}>
-              <thead>
-                <tr>
-                  <th>Station A ↔ Station B</th>
-                  <th>Leg 1 (A → B)</th>
-                  <th>Leg 2 (B → A)</th>
-                  <th style={{ textAlign: 'right' }}>Hop</th>
-                  <th style={{ textAlign: 'right' }}>Total Profit / T</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loops.map((loop, idx) => (
-                  <tr
-                    key={`${loop.leg1.from.marketId}-${loop.leg1.to.marketId}-${idx}`}
-                  >
-                    <td>
-                      <strong>{loop.leg1.from.stationName}</strong> (
-                      <Link
-                        href={`/system/${encodeURIComponent(loop.leg1.from.systemName)}`}
-                      >
-                        {loop.leg1.from.systemName}
-                      </Link>
-                      ) ↔ <strong>{loop.leg1.to.stationName}</strong> (
-                      <Link
-                        href={`/system/${encodeURIComponent(loop.leg1.to.systemName)}`}
-                      >
-                        {loop.leg1.to.systemName}
-                      </Link>
-                      )
-                    </td>
-                    <td>
-                      {formatCommodityName(loop.leg1.commodityName)} (+
-                      {Number(loop.leg1.profitPerTon).toLocaleString()} CR)
-                    </td>
-                    <td>
-                      {formatCommodityName(loop.leg2.commodityName)} (+
-                      {Number(loop.leg2.profitPerTon).toLocaleString()} CR)
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      {loop.hopDistance} Ly
-                    </td>
-                    <td style={{ textAlign: 'right', fontWeight: 'bold' }}>
-                      +{Number(loop.totalProfitPerTon).toLocaleString()} CR
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div
+              className='rc-table data-table data-table--striped'
+              style={{ overflowX: 'auto', width: '100%' }}
+            >
+              <div className='rc-table-container'>
+                <div className='rc-table-content'>
+                  <table style={{ width: '100%' }}>
+                    <thead className='rc-table-thead'>
+                      <tr>
+                        <th style={{ textAlign: 'left' }}>
+                          Station A ↔ Station B
+                        </th>
+                        <th style={{ textAlign: 'left' }}>Leg 1 (A → B)</th>
+                        <th style={{ textAlign: 'left' }}>Leg 2 (B → A)</th>
+                        <th style={{ textAlign: 'right' }}>Hop</th>
+                        <th style={{ textAlign: 'right' }}>Total Profit / T</th>
+                      </tr>
+                    </thead>
+                    <tbody className='rc-table-tbody'>
+                      {loops.map((loop, idx) => (
+                        <tr
+                          key={`${loop.leg1.from.marketId}-${loop.leg1.to.marketId}-${idx}`}
+                        >
+                          <td>
+                            <strong>{loop.leg1.from.stationName}</strong> (
+                            <Link
+                              href={`/system/${encodeURIComponent(loop.leg1.from.systemName)}`}
+                            >
+                              {loop.leg1.from.systemName}
+                            </Link>
+                            ) ↔ <strong>{loop.leg1.to.stationName}</strong> (
+                            <Link
+                              href={`/system/${encodeURIComponent(loop.leg1.to.systemName)}`}
+                            >
+                              {loop.leg1.to.systemName}
+                            </Link>
+                            )
+                          </td>
+                          <td>
+                            {formatCommodityName(loop.leg1.commodityName)} (+
+                            {Number(
+                              loop.leg1.profitPerTon
+                            ).toLocaleString()}{' '}
+                            CR)
+                          </td>
+                          <td>
+                            {formatCommodityName(loop.leg2.commodityName)} (+
+                            {Number(
+                              loop.leg2.profitPerTon
+                            ).toLocaleString()}{' '}
+                            CR)
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            {loop.hopDistance} Ly
+                          </td>
+                          <td
+                            style={{ textAlign: 'right', fontWeight: 'bold' }}
+                          >
+                            +{Number(loop.totalProfitPerTon).toLocaleString()}{' '}
+                            CR
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           )}
         </div>
 

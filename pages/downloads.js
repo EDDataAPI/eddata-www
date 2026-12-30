@@ -7,11 +7,16 @@ import { API_BASE_URL } from 'lib/consts'
 import byteSize from 'byte-size'
 
 const databaseDescription = {
+  systems: 'Name and location of all star systems in the known galaxy',
   'systems.db': 'Name and location of all star systems in the known galaxy',
-  'trade.db': 'Buy and sell orders for commodities',
+  trade: 'Buy and sell orders for commodities across live markets',
+  'trade.db': 'Buy and sell orders for commodities across live markets',
+  stations:
+    'Stations, outposts, ports, settlements, megaships, shipyards, outfitting and fleet carriers',
   'stations.db':
-    'Name and location of stations, outposts, ports, settlements, megaships and fleet carriers',
-  'locations.db': 'Unusual locations and points of interest'
+    'Stations, outposts, ports, settlements, megaships, shipyards, outfitting and fleet carriers',
+  locations: 'Planetary rings, mining hotspots and points of interest',
+  'locations.db': 'Planetary rings, mining hotspots and points of interest'
 }
 
 function Downloads() {
@@ -32,12 +37,29 @@ function Downloads() {
         if (res.ok) {
           const data = await res.json()
           const dbs = Object.entries(data?.databases || {}).map(
-            ([name, info]) => ({
-              name,
-              description: databaseDescription?.[name] || '',
-              size: info?.size || 0,
-              tables: info?.tables || {}
-            })
+            ([name, info]) => {
+              const displayName = name.endsWith('.db') ? name : `${name}.db`
+              const sizeBytes =
+                info?.size ||
+                (typeof info?.sizeMB === 'number'
+                  ? Math.round(info.sizeMB * 1024 * 1024)
+                  : 0)
+              const tables =
+                info?.tables && Object.keys(info.tables).length > 0
+                  ? info.tables
+                  : typeof info?.records === 'number'
+                    ? { records: info.records }
+                    : {}
+              return {
+                name: displayName,
+                description:
+                  databaseDescription?.[name] ||
+                  databaseDescription?.[displayName] ||
+                  '',
+                size: sizeBytes,
+                tables
+              }
+            }
           )
           setDatabases(dbs)
         }

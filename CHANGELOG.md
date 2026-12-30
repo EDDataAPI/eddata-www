@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.5.1)
+- Styled `input[type='number']` in `css/components/trading.css` to match dark HUD text/select inputs across `/mining`, `/trading`, and `/shipyard`.
+- Wrapped tables on `/mining`, `/shipyard`, `/trading` (Trade Loops), and `/system/[name]/rings` in the standard `rc-table data-table data-table--striped` container with `box-sizing: border-box` and `overflow-x: auto` to eliminate right-edge horizontal clipping and unstyled headers.
+- Fixed `/downloads` database status sections to properly map `sizeMB` and `records` from `/v2/stats/database/size`.
+- Formatted GalNet dates on `/news` to Elite Dangerous lore dates (`17 DEC 3312`) and formatted raw ring classes (`eRingClass_Metalic` → `Metallic`), minerals (`lowtemperaturediamond` → `Low Temperature Diamonds`, `opal` → `Void Opals`), and shipyard/outfitting labels.
+
 ### Added (1.5.0)
 - Added `Max Sell Distance` filter to `/mining` (`pages/mining.js`) matching `eddata-api v1.6.4`.
 - Added **Planetary Rings & Mining Hotspots** tab (`/system/[name]/rings`, `components/system/system-rings.js`).

@@ -41,6 +41,26 @@ const RESERVE_LEVELS = [
   { value: 'Depleted', label: 'Depleted' }
 ]
 
+function formatRingClass(raw) {
+  if (!raw) {
+    return '—'
+  }
+  const lower = String(raw).toLowerCase()
+  if (lower.includes('metalrich') || lower.includes('metal rich')) {
+    return 'Metal Rich'
+  }
+  if (lower.includes('metallic') || lower.includes('metalic')) {
+    return 'Metallic'
+  }
+  if (lower.includes('rocky')) {
+    return 'Rocky'
+  }
+  if (lower.includes('icy')) {
+    return 'Icy'
+  }
+  return raw
+}
+
 function formatPad(size) {
   if (size === 3) {
     return 'L'
@@ -152,7 +172,12 @@ function MiningPage() {
 
       <div
         className='fx__fade-in scrollable'
-        style={{ padding: '1rem 1.5rem', width: '100%', maxWidth: '100%' }}
+        style={{
+          padding: '1rem 1.5rem',
+          width: '100%',
+          maxWidth: '100%',
+          boxSizing: 'border-box'
+        }}
       >
         <div className='heading--with-underline'>
           <h1 className='heading--with-icon'>
@@ -168,10 +193,12 @@ function MiningPage() {
           }}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
             gap: '0.75rem',
             marginBottom: '1.25rem',
-            alignItems: 'end'
+            alignItems: 'end',
+            width: '100%',
+            boxSizing: 'border-box'
           }}
         >
           <div>
@@ -302,42 +329,53 @@ function MiningPage() {
             <h2 className='text-uppercase' style={{ marginBottom: '0.5rem' }}>
               Best Live Sell Stations
             </h2>
-            <table className='table--animated' style={{ width: '100%' }}>
-              <thead>
-                <tr>
-                  <th>Station</th>
-                  <th>System</th>
-                  <th>Pad</th>
-                  <th style={{ textAlign: 'right' }}>Sell Price</th>
-                  <th style={{ textAlign: 'right' }}>Demand</th>
-                  <th style={{ textAlign: 'right' }}>Distance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bestSell.map(s => (
-                  <tr key={s.marketId}>
-                    <td>{s.stationName}</td>
-                    <td>
-                      <Link
-                        href={`/system/${encodeURIComponent(s.systemName)}`}
-                      >
-                        {s.systemName}
-                      </Link>
-                    </td>
-                    <td>{formatPad(s.maxLandingPadSize)}</td>
-                    <td style={{ textAlign: 'right' }}>
-                      {Number(s.sellPrice).toLocaleString()} CR
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      {Number(s.demand).toLocaleString()}
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      {s.distance !== null ? `${s.distance} Ly` : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div
+              className='rc-table data-table data-table--striped'
+              style={{ overflowX: 'auto', width: '100%' }}
+            >
+              <div className='rc-table-container'>
+                <div className='rc-table-content'>
+                  <table style={{ width: '100%' }}>
+                    <thead className='rc-table-thead'>
+                      <tr>
+                        <th style={{ textAlign: 'left' }}>Station</th>
+                        <th style={{ textAlign: 'left' }}>System</th>
+                        <th style={{ textAlign: 'center' }}>Pad</th>
+                        <th style={{ textAlign: 'right' }}>Sell Price</th>
+                        <th style={{ textAlign: 'right' }}>Demand</th>
+                        <th style={{ textAlign: 'right' }}>Distance</th>
+                      </tr>
+                    </thead>
+                    <tbody className='rc-table-tbody'>
+                      {bestSell.map(s => (
+                        <tr key={s.marketId}>
+                          <td>{s.stationName}</td>
+                          <td>
+                            <Link
+                              href={`/system/${encodeURIComponent(s.systemName)}`}
+                            >
+                              {s.systemName}
+                            </Link>
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            {formatPad(s.maxLandingPadSize)}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            {Number(s.sellPrice).toLocaleString()} CR
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            {Number(s.demand).toLocaleString()}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            {s.distance !== null ? `${s.distance} Ly` : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -357,48 +395,61 @@ function MiningPage() {
         )}
 
         {results.length > 0 && (
-          <table className='table--animated' style={{ width: '100%' }}>
-            <thead>
-              <tr>
-                <th>Ring</th>
-                <th>System</th>
-                <th style={{ textAlign: 'center' }}>Hotspots</th>
-                <th>Ring Type</th>
-                <th>Reserve</th>
-                <th style={{ textAlign: 'right' }}>Arrival</th>
-                <th style={{ textAlign: 'right' }}>Distance</th>
-                <th style={{ textAlign: 'right' }}>Updated</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map(r => (
-                <tr key={`${r.ringName}-${r.commodity}`}>
-                  <td>{r.ringName}</td>
-                  <td>
-                    <Link href={`/system/${encodeURIComponent(r.systemName)}`}>
-                      {r.systemName}
-                    </Link>
-                  </td>
-                  <td style={{ textAlign: 'center', fontWeight: 'bold' }}>
-                    ×{r.hotspotCount}
-                  </td>
-                  <td>{r.ringClass || '—'}</td>
-                  <td>{r.reserveLevel || '—'}</td>
-                  <td style={{ textAlign: 'right' }}>
-                    {Number.isFinite(r.distanceToArrival)
-                      ? `${Math.round(r.distanceToArrival).toLocaleString()} Ls`
-                      : '—'}
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    {r.distance !== null ? `${r.distance} Ly` : '—'}
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    {r.updatedAt ? timeBetweenTimestamps(r.updatedAt) : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div
+            className='rc-table data-table data-table--striped'
+            style={{ overflowX: 'auto', width: '100%' }}
+          >
+            <div className='rc-table-container'>
+              <div className='rc-table-content'>
+                <table style={{ width: '100%' }}>
+                  <thead className='rc-table-thead'>
+                    <tr>
+                      <th style={{ textAlign: 'left' }}>Ring</th>
+                      <th style={{ textAlign: 'left' }}>System</th>
+                      <th style={{ textAlign: 'center' }}>Hotspots</th>
+                      <th style={{ textAlign: 'left' }}>Ring Type</th>
+                      <th style={{ textAlign: 'left' }}>Reserve</th>
+                      <th style={{ textAlign: 'right' }}>Arrival</th>
+                      <th style={{ textAlign: 'right' }}>Distance</th>
+                      <th style={{ textAlign: 'right' }}>Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody className='rc-table-tbody'>
+                    {results.map(r => (
+                      <tr key={`${r.ringName}-${r.commodity}`}>
+                        <td>{r.ringName}</td>
+                        <td>
+                          <Link
+                            href={`/system/${encodeURIComponent(r.systemName)}`}
+                          >
+                            {r.systemName}
+                          </Link>
+                        </td>
+                        <td style={{ textAlign: 'center', fontWeight: 'bold' }}>
+                          ×{r.hotspotCount}
+                        </td>
+                        <td>{formatRingClass(r.ringClass)}</td>
+                        <td>{r.reserveLevel || '—'}</td>
+                        <td style={{ textAlign: 'right' }}>
+                          {Number.isFinite(r.distanceToArrival)
+                            ? `${Math.round(r.distanceToArrival).toLocaleString()} Ls`
+                            : '—'}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          {r.distance !== null ? `${r.distance} Ly` : '—'}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          {r.updatedAt
+                            ? timeBetweenTimestamps(r.updatedAt)
+                            : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </Layout>
