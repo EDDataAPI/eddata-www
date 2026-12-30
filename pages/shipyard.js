@@ -5,15 +5,85 @@ import Layout from 'components/layout'
 import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 
-function formatCatalogLabel(raw) {
+const SHIP_DISPLAY_NAMES = {
+  adder: 'Adder',
+  anaconda: 'Anaconda',
+  asp: 'Asp Explorer',
+  asp_scout: 'Asp Scout',
+  belugaliner: 'Beluga Liner',
+  cobramkiii: 'Cobra Mk III',
+  cobramkiv: 'Cobra Mk IV',
+  cobramkv: 'Cobra Mk V',
+  corsair: 'Corsair',
+  cutter: 'Imperial Cutter',
+  diamondback: 'Diamondback Scout',
+  diamondbackxl: 'Diamondback Explorer',
+  dolphin: 'Dolphin',
+  eagle: 'Eagle',
+  empire_courier: 'Imperial Courier',
+  empire_eagle: 'Imperial Eagle',
+  empire_trader: 'Imperial Clipper',
+  federation_corvette: 'Federal Corvette',
+  federation_dropship: 'Federal Dropship',
+  federation_dropship_mkii: 'Federal Assault Ship',
+  federation_gunship: 'Federal Gunship',
+  ferdelance: 'Fer-de-Lance',
+  hauler: 'Hauler',
+  independant_trader: 'Keelback',
+  krait_light: 'Krait Phantom',
+  krait_mkii: 'Krait Mk II',
+  mamba: 'Mamba',
+  mandalay: 'Mandalay',
+  orca: 'Orca',
+  panthermkii: 'Panther Clipper Mk II',
+  python: 'Python',
+  python_nx: 'Python Mk II',
+  sidewinder: 'Sidewinder',
+  type6: 'Type-6 Transporter',
+  type7: 'Type-7 Transporter',
+  type8: 'Type-8 Transporter',
+  type_8: 'Type-8 Transporter',
+  type9: 'Type-9 Heavy',
+  type9_military: 'Type-10 Defender',
+  typex: 'Alliance Chieftain',
+  typex_2: 'Alliance Crusader',
+  typex_3: 'Alliance Challenger',
+  viper: 'Viper Mk III',
+  viper_mkiv: 'Viper Mk IV',
+  vulture: 'Vulture'
+}
+
+function formatCatalogLabel(raw, mode = 'ship') {
   if (!raw) {
     return ''
   }
-  return String(raw)
-    .replace(/^int_/, '')
-    .replace(/^hpt_/, '')
+  const key = String(raw).trim().toLowerCase()
+  if (mode === 'ship' && SHIP_DISPLAY_NAMES[key]) {
+    return SHIP_DISPLAY_NAMES[key]
+  }
+  const sizeMatch = key.match(/size(\d+)/)
+  const classMatch = key.match(/class(\d+)/)
+  const classLetters = { 1: 'E', 2: 'D', 3: 'C', 4: 'B', 5: 'A' }
+  const prefix = sizeMatch
+    ? `${sizeMatch[1]}${classMatch ? classLetters[Number(classMatch[1])] || classMatch[1] : ''} `
+    : ''
+  const body = key
+    .replace(/^(int|hpt)_/, '')
+    .replace(/_size\d+/g, '')
+    .replace(/_class\d+/g, '')
+    .replace(/hyperdrive_overcharge/g, 'Frame Shift Drive (SCO)')
+    .replace(/hyperdrive/g, 'Frame Shift Drive')
+    .replace(/powerplant/g, 'Power Plant')
+    .replace(/powerdistributor/g, 'Power Distributor')
+    .replace(/shieldgenerator/g, 'Shield Generator')
+    .replace(/dronecontrol/g, 'Limpet Controller')
+    .replace(/cargorack/g, 'Cargo Rack')
+    .replace(/fuelscoop/g, 'Fuel Scoop')
     .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
     .replace(/\b\w/g, c => c.toUpperCase())
+  return `${prefix}${body}`.trim()
 }
 
 function formatPad(size) {
@@ -197,7 +267,7 @@ function ShipyardPage() {
                 const name = mode === 'ship' ? c.shipName : c.moduleName
                 return (
                   <option key={name} value={name}>
-                    {formatCatalogLabel(name)}
+                    {formatCatalogLabel(name, mode)}
                   </option>
                 )
               })}

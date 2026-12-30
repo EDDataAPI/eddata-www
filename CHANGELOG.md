@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.5.4)
+- Added human-readable Elite Dangerous ship & module display labels (`Python Mk II`, `Mandalay`, `5A Frame Shift Drive (SCO)`, etc.) in `pages/shipyard.js`.
+
 ### Fixed (1.5.3)
 - Shortened search submit button labels and added horizontal padding (`padding: 0 1.25rem`) on `/mining`, `/trading`, and `/shipyard` so text never clips against the chamfered HUD button corners.
 
