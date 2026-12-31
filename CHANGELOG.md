@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed (1.8.3) — Live Browser QA Polish
+- Fixed CSS compatibility and syntax diagnostics in `css/components/ed-ui.css`, `css/components/header.css`, `css/components/data-table.css`, `css/elements/dialog.css`, and `css/index.css` (`-webkit-backdrop-filter`, `aspect-ratio: auto`, `transition: none`, `transition: opacity 200ms`, removed empty ruleset & `xborder` typo).
 - Fixed duplicate system names (`Owaha Owaha`) in `/mining`, `/shipyard`, and `/profile` by adding icon-only `copyValue` support to `components/copy-on-click.js`.
 - Prevented the open Ship combobox dropdown on `/shipyard` from clipping before a search is run (`min-height: calc(100vh - 10rem)` and extra bottom padding on `.ed-page`).
 - Stripped legacy angled `h2` banner styling from `.ed-card__title` and `.ed-panel__title` so card headers on `/discord`, `/about`, and `/cockpit` stay crisp and single-line.

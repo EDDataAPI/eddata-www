@@ -47,7 +47,7 @@ header {
   margin-left: 0.5rem;
   height: 2.3rem;
   width: 1.5rem;
-  aspect-ratio: none;
+  aspect-ratio: auto;
   clip-path: polygon(0 0, 0 100%, 100% 0);
 }
 
@@ -132,7 +132,7 @@ header {
 .header__navigation .button {
   margin-left: 0.1rem;
   border-width: 0;
-  transition: 0;
+  transition: none;
   clip-path: none;
   padding: 0.2rem;
   background: transparent;
@@ -152,7 +152,7 @@ header {
   background: linear-gradient(to top, var(--color-primary-3), transparent);
   color: var(--color-primary-5);
   border-bottom: 0.2rem solid var(--color-primary-5);
-  transition: 0;
+  transition: none;
 }
 
 .header__navigation .button .icon {
@@ -160,7 +160,7 @@ header {
   line-height: 1.25rem !important;
   top: -0.1rem;
   position: relative;
-  transition: 0;
+  transition: none;
 }
 
 .header__navigation .button:hover .icon,
@@ -253,13 +253,14 @@ header {
   max-width: 18rem;
   border: 0.2rem solid var(--color-primary-5);
   background-color: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(1rem);
   backdrop-filter: blur(1rem);
   border-radius: 0.2rem;
   padding: 0.15rem;
   /* text-align: right; */
   font-family: 'Jura';
   box-shadow: 0 0 1rem black;
-  transition: opacity 200;
+  transition: opacity 200ms;
   opacity: 0;
 }
 

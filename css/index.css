@@ -196,10 +196,6 @@ hr {
   color: var(--color-highlight-6);
 }
 
-.rc-table-cell .collapsible__trigger:hover .collapsible__trigger-text {
-  xborder: none;
-}
-
 .rc-table-cell .collapsible__trigger .collapsible__trigger-icon {
   left: 0.2rem;
 }
