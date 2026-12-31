@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.8.4) — Friendly Frontier Maintenance Auth Error Page
+- Redesigned `/auth/error` (`pages/auth/error.js`) with the `.ed-page` / `.ed-panel` HUD layout and dedicated **Elite Dangerous Server Maintenance (HTTP 418)** messaging for Frontier's weekly Thursday tick.
+
 ### Fixed (1.8.3) — Live Browser QA Polish
 - Fixed CSS compatibility and syntax diagnostics in `css/components/ed-ui.css`, `css/components/header.css`, `css/components/data-table.css`, `css/elements/dialog.css`, and `css/index.css` (`-webkit-backdrop-filter`, `aspect-ratio: auto`, `transition: none`, `transition: opacity 200ms`, removed empty ruleset & `xborder` typo).
 - Fixed duplicate system names (`Owaha Owaha`) in `/mining`, `/shipyard`, and `/profile` by adding icon-only `copyValue` support to `components/copy-on-click.js`.
