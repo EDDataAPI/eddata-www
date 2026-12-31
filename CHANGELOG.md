@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.8.2) — Compact Hot Trades Grid
+- Redesigned the Home page **Hot Trades** widget (`pages/index.js`, `css/components/trading.css`) from oversized stacked blocks into a compact, scannable 2-column HUD grid with inline profit badges and tighter padding.
+
 ### Added (1.8.1) — Floating Donate Button & News Ticker Clock Fix
 - Added a sleek, unobtrusive floating HUD **Donate** button (`.ed-donate-fab`, bottom-right above the news ticker linking to `https://donate.goover.dev`) in `pages/_app.js` and `css/components/ed-ui.css`.
 - Fixed vertical clipping of the Elite Dangerous lore date (`31 DEC 3312`) inside the bottom-right `.news-ticker__clock` (`css/components/news-ticker.css`).

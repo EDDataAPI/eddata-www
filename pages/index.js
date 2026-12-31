@@ -120,29 +120,27 @@ function Home() {
                 <div className='ticker-widget scrollable'>
                   {commodityTicker.hotTrades.slice(0, 6).map((trade, i) => (
                     <div key={`hot-trade-${i}`} className='trade-opportunity'>
-                      <div className='commodity-name text-uppercase'>
-                        {trade.commodity}
-                      </div>
-                      <div className='profit'>
-                        +{trade.profit?.toLocaleString() ?? 0} CR (
-                        {trade.profitPercent?.toFixed(1) ?? 0}%)
+                      <div className='trade-opportunity__top'>
+                        <span className='commodity-name text-uppercase'>
+                          {trade.commodity}
+                        </span>
+                        <span className='profit'>
+                          +{trade.profit?.toLocaleString() ?? 0} CR
+                        </span>
                       </div>
                       <div className='route'>
-                        <small>
-                          <span className='buy'>
-                            Buy @ {trade.buy?.price?.toLocaleString() ?? 0} CR
-                          </span>
-                          {' → '}
-                          <span className='sell'>
-                            Sell @ {trade.sell?.price?.toLocaleString() ?? 0} CR
-                          </span>
-                        </small>
+                        <span className='buy'>
+                          Buy {trade.buy?.price?.toLocaleString() ?? 0}
+                        </span>
+                        {' → '}
+                        <span className='sell'>
+                          Sell {trade.sell?.price?.toLocaleString() ?? 0} CR
+                        </span>
                       </div>
                       <div className='stock-info'>
-                        <small className='text-muted'>
-                          Stock: {trade.buy?.stock?.toLocaleString() ?? 0} |
-                          Demand: {trade.sell?.demand?.toLocaleString() ?? 0}
-                        </small>
+                        Stock {trade.buy?.stock?.toLocaleString() ?? 0} · Demand{' '}
+                        {trade.sell?.demand?.toLocaleString() ?? 0} (
+                        {trade.profitPercent?.toFixed(0) ?? 0}%)
                       </div>
                     </div>
                   ))}
