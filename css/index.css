@@ -68,7 +68,7 @@ body {
   overflow-x: hidden;
 }
 
-@supports (-moz-appearance: none) {
+@supports (scrollbar-color: auto) {
   /* For Firefox */
   body,
   .scrollable {

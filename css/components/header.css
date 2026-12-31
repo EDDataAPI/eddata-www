@@ -326,13 +326,11 @@ header {
   font-size: 1.25rem;
   line-height: 2.4rem;
   width: 100%;
-  border-color: transparent;
   text-transform: uppercase;
   margin-bottom: 0.2rem;
 }
 
 .header__menu-item .icon {
-  display: inline-block !important;
   float: left;
   width: 2rem;
   font-size: 1.25rem;

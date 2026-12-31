@@ -86,7 +86,6 @@
 }
 
 .data-table tr.rc-table-row td {
-  margin-bottom: 0.5rem;
   border-top: 0.25rem solid var(--color-primary-0);
 }
 
@@ -232,7 +231,6 @@ table.data-table--mini > tbody > tr > td,
   > td {
   background: none;
   font-size: 0.9rem;
-  margin-bottom: 0.5rem;
   border-top: 0.25rem solid var(--color-highlight-0);
 }
 
