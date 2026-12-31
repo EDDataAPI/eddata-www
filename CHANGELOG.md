@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.8.1) — Floating Donate Button & News Ticker Clock Fix
+- Added a sleek, unobtrusive floating HUD **Donate** button (`.ed-donate-fab`, bottom-right above the news ticker linking to `https://donate.goover.dev`) in `pages/_app.js` and `css/components/ed-ui.css`.
+- Fixed vertical clipping of the Elite Dangerous lore date (`31 DEC 3312`) inside the bottom-right `.news-ticker__clock` (`css/components/news-ticker.css`).
+
 ### Added (1.8.0) — Commander Profile & Synced Settings, Cleaner Header & Centered Side Margins
 - **Commander Profile & Settings (`/profile`):** Added dedicated profile page (`pages/profile.js`) with live Frontier Commander overview (CMDR name, credits, current system, active ship with human-readable name, Fleet Carrier), 2-column synced settings (default reference system, preferred pad size, Fleet Carrier toggle, sound effects), curated 1-click HUD theme presets (*Classic Amber*, *Imperial Cyan*, *Federation Blue*, *Alliance Emerald*, *Crimson Tactical*) plus optional collapsible custom color fine-tuning, and Frontier cache/sign-out controls.
 - **Account Preference Sync (`lib/preferences.js`, `pages/_app.js`):** Automatically syncs saved preferences with `eddata-auth` (`GET/PUT /auth/preferences`) when signed in, with seamless `localStorage` fallback.
