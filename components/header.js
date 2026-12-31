@@ -629,18 +629,19 @@ function Header() {
         </div>
       </div>
 
+      <a
+        href='https://donate.goover.dev'
+        target='_blank'
+        rel='noopener noreferrer'
+        className='floating-donate --no-hover'
+        title='Support EDData (donate.goover.dev)'
+        aria-label='Support EDData'
+      >
+        <i className='icon icarus-terminal-star' />
+        <span>Donate</span>
+      </a>
+
       <div className='news-ticker'>
-        <a
-          href='https://donate.goover.dev'
-          target='_blank'
-          rel='noopener noreferrer'
-          className='news-ticker__donate --no-hover'
-          title='Support EDData (donate.goover.dev)'
-          aria-label='Support EDData'
-        >
-          <i className='icon icarus-terminal-star' />
-          <span>Donate</span>
-        </a>
         <div className='news-ticker__clock'>
           {dateTime !== undefined && (
             <div className='fx__fade-in'>

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.8.8)
+- Restored the **Donate** button as a clean floating HUD button positioned above the bottom news ticker (`components/header.js`, `css/components/news-ticker.css`) so the live ticker runs completely unobstructed.
+- Removed the last duplicate CSS property warnings in `css/components/header.css` and `css/index.css`.
+
 ### Changed (1.8.7)
 - Removed the admin-only `REFRESH STATS` button on the Home page (`pages/index.js`, which always returned `401 Unauthorized` for public visitors) and replaced it with a clear *"Updated automatically every hour"* note under the timestamp.
 
