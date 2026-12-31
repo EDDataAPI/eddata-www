@@ -1,6 +1,6 @@
 {
   "name": "eddata-www",
-  "version": "1.8.8",
+  "version": "1.9.0",
   "description": "EDData Website",
   "main": "index.js",
   "scripts": {

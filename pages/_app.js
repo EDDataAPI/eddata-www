@@ -20,13 +20,8 @@ export { reportWebVitals }
 
 const handleOnClick = e => {
   try {
-    if (
-      e.target.nodeName === 'TD' &&
-      e.target.className.includes('rc-table-cell-row-hover') &&
-      e.target.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.className.includes(
-        'data-table--interactive'
-      )
-    ) {
+    const cell = e.target?.closest?.('td.rc-table-cell-row-hover')
+    if (cell && cell.closest('.data-table--interactive')) {
       playLoadingSound()
     }
   } catch (error) {

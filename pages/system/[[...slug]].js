@@ -293,6 +293,10 @@ function System() {
         })()
         ;(async () => {
           const nearbySystems = await getNearbySystems(_system.systemAddress)
+          if (!Array.isArray(nearbySystems)) {
+            setNearbySystems([])
+            return
+          }
           nearbySystems.forEach(s => {
             s.distance = distance(
               [_system.systemX, _system.systemY, _system.systemZ],
@@ -307,27 +311,10 @@ function System() {
         })()
         ;(async () => {
           let importOrders = await getSystemImports(_system.systemAddress)
-          importOrders.forEach((order, i) => {
-            if (
-              new Date(order.updatedAt).getTime() >
-              new Date(mostRecentUpdatedAt).getTime()
-            ) {
-              mostRecentUpdatedAt = order.updatedAt
-            }
-            // Enrich order data with commodity metadata
-            if (listOfCommodities[order.symbol]) {
-              importOrders[i] = {
-                ...listOfCommodities[order.symbol],
-                ...order
-              }
-            }
-          })
-          importOrders = importOrders.filter(order => !order.rare) // Filter 'Rare' items from imports
-          setImportOrders(importOrders)
-          setLastUpdatedAt(mostRecentUpdatedAt)
-        })()
-        ;(async () => {
-          let importOrders = await getSystemImports(_system.systemAddress)
+          if (!Array.isArray(importOrders)) {
+            setImportOrders([])
+            return
+          }
           importOrders.forEach((order, i) => {
             if (
               new Date(order.updatedAt).getTime() >

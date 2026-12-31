@@ -60,12 +60,11 @@ export default async function handler(req, res) {
     return res.status(405).end()
   }
 
-  // Restrict Prometheus metrics to direct internal Docker/private network scrapes
-  const forwarded = req.headers['x-forwarded-for']
-  const clientIp =
-    typeof forwarded === 'string'
-      ? forwarded.split(',')[0].trim()
-      : req.socket?.remoteAddress
+  // Restrict Prometheus metrics strictly to direct internal Docker/private socket scrapes (reject proxied requests)
+  if (req.headers['x-forwarded-for'] || req.headers['x-real-ip']) {
+    return res.status(403).json({ error: 'Forbidden' })
+  }
+  const clientIp = req.socket?.remoteAddress
   if (!isPrivateIp(clientIp)) {
     return res.status(403).json({ error: 'Forbidden' })
   }

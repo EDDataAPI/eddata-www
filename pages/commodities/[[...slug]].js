@@ -18,7 +18,10 @@ export default function Page(props) {
   const [categories, setCategories] = useState(props.categories)
 
   const onRowClick = record => {
-    router.push(`/commodity/${record.commodityName}`)
+    const slug = record?.symbol || record?.commodityName
+    if (slug) {
+      router.push(`/commodity/${encodeURIComponent(slug)}`)
+    }
   }
 
   useEffect(animateTableEffect)

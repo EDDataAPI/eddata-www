@@ -43,18 +43,22 @@ function InputWithAutocomplete({
       }
     }
     const resultElements = document.querySelector(`#${id}`)
+    if (!resultElements) return undefined
     resultElements.addEventListener('click', onSelectResult)
-    return () => document.removeEventListener('click', onSelectResult)
-  }, [])
+    return () => resultElements.removeEventListener('click', onSelectResult)
+  }, [id])
 
   function inputOnFocusHandler(e) {
     setFocus(true)
     onFocus(e)
     onChange(e)
-    inputRef.current.select()
+    inputRef.current?.select()
     // This seems to be required on Chrome (seems to be a known issue)
     setTimeout(() => {
-      if (window?.getSelection()?.toString() !== inputRef.current.value) {
+      if (
+        inputRef.current &&
+        window?.getSelection()?.toString() !== inputRef.current.value
+      ) {
         inputRef.current.select()
       }
     }, 200)

@@ -117,13 +117,18 @@ export default async function handler(req, res) {
 
     const data = await apiResponse.text()
 
-    res.setHeader(
-      'Content-Type',
-      apiResponse.headers.get('content-type') || 'application/json'
-    )
+    const rawType = (
+      apiResponse.headers.get('content-type') || ''
+    ).toLowerCase()
+    const safeType = rawType.startsWith('text/plain')
+      ? 'text/plain; charset=utf-8'
+      : 'application/json; charset=utf-8'
+    res.setHeader('Content-Type', safeType)
     res.setHeader(
       'Cache-Control',
-      'public, max-age=300, stale-while-revalidate=600'
+      apiResponse.ok
+        ? 'public, max-age=300, stale-while-revalidate=600'
+        : 'no-store'
     )
 
     return res.status(apiResponse.status).send(data)

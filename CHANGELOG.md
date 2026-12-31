@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security & Fixed (1.9.0) — Deep Audit Hardening, Crash & Memory Leak Fixes
+- **CRITICAL `/api/metrics` Auth Bypass Fix (`pages/api/metrics.js`):** Stopped trusting spoofable `X-Forwarded-For` headers; now strictly rejects proxied requests and verifies direct private/loopback `req.socket.remoteAddress`.
+- **Proxy & Status Hardening (`pages/api/proxy/[...path].js`, `pages/api/status.js`):** Enforced safe `Content-Type` allowlist (`application/json` / `text/plain`), disabled caching (`no-store`) on non-2xx proxy responses, and stopped exposing internal Node.js version & heap/RSS telemetry on public `/api/status`.
+- **Crash & Bug Fixes (`lib/utils/sytem-map-utils.js`, `lib/commodities.js`, `pages/fleetcarrier/cargo.js`, `pages/system/[[...slug]].js`, `pages/commodities/[[...slug]].js`, `pages/_app.js`, `lib/cache.js`, `components/input-with-autocomplete.js`):**
+  - Escaped regex metacharacters in `system.systemName` (preventing `SyntaxError` crashes on systems like `BD+22 4939`) and fixed missing `.length` check.
+  - Added 10-minute TTL to commodity price cache, cloned static commodity objects instead of mutating shared JSON, and defaulted numeric fields before profit/margin math (eliminating `NaN`/`Infinity`).
+  - Fixed Fleet Carrier cargo aggregation (`+=` instead of no-op `+`) and removed full-page click-to-refetch.
+  - Removed duplicate `getSystemImports()` IIFE on `/system`, added `Array.isArray` guards, fixed `/commodity/undefined` navigation, fixed `InputWithAutocomplete` event listener leak, fixed SVG click `className.includes` crash in `_app.js`, and fixed `deleteCache` `JSON.parse` bug.
+
 ### Changed (1.8.8)
 - Restored the **Donate** button as a clean floating HUD button positioned above the bottom news ticker (`components/header.js`, `css/components/news-ticker.css`) so the live ticker runs completely unobstructed.
 - Removed the last duplicate CSS property warnings in `css/components/header.css` and `css/index.css`.

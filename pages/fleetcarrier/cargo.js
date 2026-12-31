@@ -21,7 +21,7 @@ function FleetCarrierCargo() {
       if (!_cargo[item.locName]) {
         _cargo[item.locName] = item.qty
       } else {
-        _cargo[item.locName] + item.qty
+        _cargo[item.locName] += item.qty
       }
     })
     setFleetCarrierCargo(
@@ -57,7 +57,7 @@ function FleetCarrierCargo() {
       <Head>
         <link rel='canonical' href='https://eddata.app/fleetcarrier/cargo' />
       </Head>
-      <div className='fx__fade-in' onClick={updateFleetCarrier}>
+      <div className='fx__fade-in'>
         <div className='heading--with-underline'>
           <h2 className='text-uppercase'>Fleet carrier cargo</h2>
         </div>

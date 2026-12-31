@@ -32,23 +32,15 @@ export default function handler(req, res) {
   }
 
   const uptime = Math.round(process.uptime())
-  const memory = process.memoryUsage()
 
   const status = {
     service: 'EDData WWW',
     version: Package.version,
-    environment: process.env.NODE_ENV || 'development',
     status: 'online',
     timestamp: new Date().toISOString(),
     uptime: {
       seconds: uptime,
       formatted: formatUptime(uptime)
-    },
-    nodejs: process.version,
-    memory: {
-      heapUsed: `${Math.round(memory.heapUsed / 1024 / 1024)}MB`,
-      heapTotal: `${Math.round(memory.heapTotal / 1024 / 1024)}MB`,
-      rss: `${Math.round(memory.rss / 1024 / 1024)}MB`
     }
   }
 
