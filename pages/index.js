@@ -7,7 +7,7 @@ import Layout from 'components/layout'
 import { NavigationContext, DialogContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 import Markdown from 'react-markdown'
-// import commodityCategories from 'lib/commodities/commodity-categories.json'
+import commodities from 'lib/commodities/commodities'
 import Package from 'package.json'
 
 const Cmdr = dynamic(() => import('components/cmdr'), { ssr: false })
@@ -122,7 +122,8 @@ function Home() {
                     <div key={`hot-trade-${i}`} className='trade-opportunity'>
                       <div className='trade-opportunity__top'>
                         <span className='commodity-name text-uppercase'>
-                          {trade.commodity}
+                          {commodities?.[trade.commodity?.toLowerCase()]
+                            ?.name || trade.commodity}
                         </span>
                         <span className='profit'>
                           +{trade.profit?.toLocaleString() ?? 0} CR

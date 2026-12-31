@@ -663,7 +663,7 @@ function MiningPage() {
                                       >
                                         {s.systemName}
                                       </Link>
-                                      <CopyOnClick>{s.systemName}</CopyOnClick>
+                                      <CopyOnClick copyValue={s.systemName} />
                                     </span>
                                   </td>
                                   <td style={{ textAlign: 'center' }}>
@@ -751,7 +751,7 @@ function MiningPage() {
                                   >
                                     {r.systemName}
                                   </Link>
-                                  <CopyOnClick>{r.systemName}</CopyOnClick>
+                                  <CopyOnClick copyValue={r.systemName} />
                                 </span>
                               </td>
                               <td style={{ textAlign: 'center' }}>

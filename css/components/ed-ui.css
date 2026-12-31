@@ -1,9 +1,10 @@
 /* Shared EDData Modern HUD UI Components */
 
 .ed-page {
-  padding: 1.5rem clamp(1.25rem, 3.5vw, 3rem) 3.5rem clamp(1.25rem, 3.5vw, 3rem);
+  padding: 1.5rem clamp(1.25rem, 3.5vw, 3rem) 6rem clamp(1.25rem, 3.5vw, 3rem);
   width: 100%;
   max-width: 1200px;
+  min-height: calc(100vh - 10rem);
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -48,8 +49,14 @@
 
 .ed-panel__title {
   margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  clip-path: none;
+  text-shadow: none;
+  line-height: 1.35;
   font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -569,6 +576,30 @@
   gap: 0.4rem;
 }
 
+.ed-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.25rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: rgba(240, 240, 255, 0.5);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.ed-copy-btn:hover {
+  color: var(--color-info);
+  border-color: rgba(100, 255, 255, 0.35);
+  background: rgba(100, 255, 255, 0.08);
+}
+
 /* Feature & Ecosystem Cards */
 .ed-card-grid {
   display: grid;
@@ -591,8 +622,14 @@
 
 .ed-card__title {
   margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  clip-path: none;
+  text-shadow: none;
+  line-height: 1.35;
   font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;

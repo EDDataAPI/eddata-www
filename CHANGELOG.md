@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.8.3) — Live Browser QA Polish
+- Fixed duplicate system names (`Owaha Owaha`) in `/mining`, `/shipyard`, and `/profile` by adding icon-only `copyValue` support to `components/copy-on-click.js`.
+- Prevented the open Ship combobox dropdown on `/shipyard` from clipping before a search is run (`min-height: calc(100vh - 10rem)` and extra bottom padding on `.ed-page`).
+- Stripped legacy angled `h2` banner styling from `.ed-card__title` and `.ed-panel__title` so card headers on `/discord`, `/about`, and `/cockpit` stay crisp and single-line.
+- Formatted Home **Hot Trades** commodity names via `lib/commodities/commodities` (fixing raw slugs like `PERICLASEDUNITE`).
+
 ### Changed (1.8.2) — Compact Hot Trades Grid
 - Redesigned the Home page **Hot Trades** widget (`pages/index.js`, `css/components/trading.css`) from oversized stacked blocks into a compact, scannable 2-column HUD grid with inline profit badges and tighter padding.
 

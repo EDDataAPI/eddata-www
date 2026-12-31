@@ -472,7 +472,7 @@ function ShipyardPage() {
                                   >
                                     {r.systemName}
                                   </Link>
-                                  <CopyOnClick>{r.systemName}</CopyOnClick>
+                                  <CopyOnClick copyValue={r.systemName} />
                                 </span>
                               </td>
                               <td>{r.stationType || '—'}</td>

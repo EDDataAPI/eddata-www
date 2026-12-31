@@ -266,7 +266,7 @@ function ProfilePage() {
                     <Link href={`/system/${encodeURIComponent(currentSystem)}`}>
                       {currentSystem}
                     </Link>
-                    <CopyOnClick>{currentSystem}</CopyOnClick>
+                    <CopyOnClick copyValue={currentSystem} />
                   </span>
                 ) : (
                   '—'
