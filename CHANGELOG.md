@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.7.0) — Global Typography Overhaul, Shipyard & Mining Redesign, Security Hardening
+- **Global Typography & Layout Scale:** Normalized desktop root font size (`14px`–`16px` instead of `20px`–`24px`) in `css/responsive/desktop.css` and separated `Jura` display headings/labels from a clean readable sans-serif body/table font (`Inter` / system UI with normal weight & `tabular-nums`) in `css/elements/index.css` so pages, tables, and forms are no longer cramped.
+- **Shipyard & Outfitting (`/shipyard`):** Replaced the native white `<datalist>` popup (which exposed raw internal EDDN IDs like `empire_eagle` / `python_nx`) with a custom dark-HUD `SearchableSelect` combobox (`components/searchable-select.js`) backed by a complete Elite Dangerous ship & module catalog (`lib/shipyard-catalog.js`) showing proper in-game ship names, manufacturers, landing pad sizes, roles, quick-pick popular ship pills, KPI summary cards, and copy-on-click system names.
+- **Mining Hotspot Finder (`/mining`):** Reorganized the 8-field flat form into a structured `.ed-panel` with 1-click mining presets (`Platinum (Laser)`, `Monazite (Core)`, `Tritium (Carrier)`, etc.), primary/secondary filter rows, KPI summary strip, view switcher tabs (`Overview`, `Ring Hotspots`, `Best Sell Stations`), color-coded reserve/ring/pad/overlap badges, and copy-on-click system names.
+- **Trading & Fleet Carriers (`/trading`, `/fleetcarriers`):** Unified filter bars into the shared `.ed-page` / `.ed-panel` HUD layout (`css/components/ed-ui.css`).
+
+### Security (1.7.0)
+- Added `SECURITY.md` and `.github/dependabot.yml` (npm, docker, github-actions).
+- Hardened production `Dockerfile` (`apt-get upgrade -y` and stripped unused global `npm`/`corepack`/`yarn` binaries from the runtime stage to eliminate bundled `node-tar`/`glob`/`minimatch` Trivy CVEs).
+- Configured `ignore-unfixed: true` on Trivy image scans in `.github/workflows/docker-publish.yml`.
+- Added npm `overrides` for `css-what`, `domutils`, `glob`, `minimatch`, and `parse5` to resolve all Dependabot lockfile alerts (`npm audit` = 0 vulnerabilities).
+
 ### Added (1.6.0)
 - Added dedicated **`/cockpit`** page showcasing **EDData Cockpit** (Pure-Rust Tauri v2 Windows companion app & second-screen HUD) with direct GitHub Releases download links.
 - Added **EDData Cockpit** overview and complete **EDData Discord Bot** documentation (all 16 slash commands) inside the About / Info view (`components/about.js`), plus Live Grafana Metrics link.

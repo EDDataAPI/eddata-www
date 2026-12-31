@@ -64,46 +64,51 @@ function FleetCarriers() {
       <Head>
         <link rel='canonical' href='https://eddata.app/fleetcarriers' />
       </Head>
-      <div className='fx__fade-in scrollable' style={{ padding: '1rem' }}>
-        <div className='heading--with-underline'>
-          <h1 className='heading--with-icon'>
-            <i className='icon icarus-terminal-fleet-carrier' />
-            Fleet Carriers
-          </h1>
+      <div className='ed-page fx__fade-in scrollable'>
+        <div className='ed-page__header'>
+          <div className='heading--with-underline' style={{ marginBottom: 0 }}>
+            <h1 className='heading--with-icon'>
+              <i className='icon icarus-terminal-fleet-carrier' />
+              Fleet Carriers
+            </h1>
+          </div>
+          <p className='ed-page__subtitle'>
+            Browse tracked Fleet Carriers and filter by docking access or system
+            name.
+          </p>
         </div>
 
-        <div
-          className='form-options'
-          style={{ marginBottom: '1rem', display: 'flex', gap: '1rem' }}
-        >
-          <div style={{ flex: 1 }}>
-            <label htmlFor='search-input' className='text-uppercase'>
-              <small>Search</small>
-            </label>
-            <input
-              id='search-input'
-              type='text'
-              placeholder='Search by carrier or system name...'
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              style={{ width: '100%' }}
-            />
-          </div>
-          <div style={{ minWidth: '200px' }}>
-            <label htmlFor='access-filter' className='text-uppercase'>
-              <small>Docking Access</small>
-            </label>
-            <select
-              id='access-filter'
-              value={accessFilter}
-              onChange={e => setAccessFilter(e.target.value)}
-              style={{ width: '100%' }}
-            >
-              <option value=''>All Fleet Carriers</option>
-              <option value='all'>✓ Publicly Accessible</option>
-              <option value='squadronFriends'>⚠ Squadron & Friends</option>
-              <option value='none'>✕ Private</option>
-            </select>
+        <div className='ed-panel'>
+          <div className='ed-filter-grid'>
+            <div className='ed-field'>
+              <label htmlFor='search-input' className='ed-field__label'>
+                Search Carrier or System
+              </label>
+              <input
+                id='search-input'
+                type='text'
+                placeholder='Search by carrier or system name...'
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <div className='ed-field'>
+              <label htmlFor='access-filter' className='ed-field__label'>
+                Docking Access
+              </label>
+              <select
+                id='access-filter'
+                value={accessFilter}
+                onChange={e => setAccessFilter(e.target.value)}
+              >
+                <option value=''>All Fleet Carriers</option>
+                <option value='all'>✓ Publicly Accessible</option>
+                <option value='squadronFriends'>
+                  ⚠ Squadron &amp; Friends
+                </option>
+                <option value='none'>✕ Private</option>
+              </select>
+            </div>
           </div>
         </div>
 

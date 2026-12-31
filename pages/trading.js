@@ -77,33 +77,33 @@ function Trading() {
       <Head>
         <link rel='canonical' href='https://eddata.app/trading' />
       </Head>
-      <div className='fx__fade-in scrollable' style={{ padding: '1rem' }}>
-        <div className='heading--with-underline'>
-          <h1 className='heading--with-icon'>
-            <i className='icon icarus-terminal-cargo' />
-            Trading Dashboard
-          </h1>
+      <div className='ed-page fx__fade-in scrollable'>
+        <div className='ed-page__header'>
+          <div className='heading--with-underline' style={{ marginBottom: 0 }}>
+            <h1 className='heading--with-icon'>
+              <i className='icon icarus-terminal-cargo' />
+              Trading Dashboard
+            </h1>
+          </div>
+          <p className='ed-page__subtitle'>
+            Find high-profit A↔B round-trip trade loops and live market
+            opportunities across the bubble.
+          </p>
         </div>
 
-        <div style={{ marginBottom: '2rem' }}>
-          <div className='heading--with-underline'>
-            <h2 className='text-uppercase'>Best A↔B Round-Trip Trade Loops</h2>
+        <div className='ed-panel'>
+          <div className='ed-panel__header'>
+            <h2 className='ed-panel__title'>Best A↔B Round-Trip Trade Loops</h2>
           </div>
           <form
             onSubmit={e => {
               e.preventDefault()
               fetchLoops()
             }}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-              gap: '0.75rem',
-              marginBottom: '1rem',
-              alignItems: 'end'
-            }}
+            className='ed-filter-grid ed-filter-grid--primary'
           >
-            <div>
-              <label htmlFor='loop-system' className='text-uppercase'>
+            <div className='ed-field'>
+              <label htmlFor='loop-system' className='ed-field__label'>
                 Reference System
               </label>
               <input
@@ -112,11 +112,10 @@ function Trading() {
                 value={loopSystem}
                 onChange={e => setLoopSystem(e.target.value)}
                 placeholder='e.g. Sol (empty = Galaxy)'
-                style={{ width: '100%' }}
               />
             </div>
-            <div>
-              <label htmlFor='loop-hop' className='text-uppercase'>
+            <div className='ed-field'>
+              <label htmlFor='loop-hop' className='ed-field__label'>
                 Max Hop (Ly)
               </label>
               <input
@@ -126,35 +125,35 @@ function Trading() {
                 max={200}
                 value={maxHop}
                 onChange={e => setMaxHop(Number(e.target.value) || 40)}
-                style={{ width: '100%' }}
               />
             </div>
-            <div>
-              <label htmlFor='loop-pad' className='text-uppercase'>
+            <div className='ed-field'>
+              <label htmlFor='loop-pad' className='ed-field__label'>
                 Min Pad Size
               </label>
               <select
                 id='loop-pad'
                 value={minPad}
                 onChange={e => setMinPad(Number(e.target.value))}
-                style={{ width: '100%' }}
               >
                 <option value={3}>Large (L)</option>
                 <option value={2}>Medium (M+)</option>
                 <option value={1}>Small (S+)</option>
               </select>
             </div>
-            <div>
+            <div className='ed-field'>
               <button
                 type='submit'
-                className='button'
-                style={{ width: '100%', padding: '0 1.25rem' }}
+                className='button ed-submit-btn'
+                disabled={loopsLoading}
               >
                 {loopsLoading ? 'Searching…' : 'Find Loops'}
               </button>
             </div>
           </form>
+        </div>
 
+        <div style={{ marginBottom: '2rem' }}>
           {loops.length > 0 && (
             <div
               className='rc-table data-table data-table--striped'

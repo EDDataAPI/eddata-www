@@ -4,15 +4,31 @@
 @import url('input-with-autocomplete.css');
 
 html {
-  font-family: sans-serif;
+  font-family:
+    'Inter',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color-scheme: dark;
   background: var(--color-primary-0);
   color: var(--color-text);
   overflow: hidden;
+  -webkit-user-select: none;
   user-select: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: subpixel-antialiased;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+html button,
+html th,
+html label {
+  font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 html p,
@@ -20,18 +36,25 @@ html li,
 html span,
 html small,
 html big,
-html button,
-html th,
-html td,
-html label {
-  font-family: 'Jura';
-  font-weight: bold;
-  /* text-shadow: 0 0 .5rem; */
+html td {
+  font-family:
+    'Inter',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 400;
+}
+
+html td {
+  font-variant-numeric: tabular-nums;
 }
 
 body,
 p {
-  font-size: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
 
 a,
@@ -71,15 +94,35 @@ h4,
 h5 {
   position: relative;
   color: var(--color-primary-5);
-  font-family: 'Jura', sans-serif;
-  padding-bottom: 0.1rem;
-  padding-left: 0.25rem;
-  padding-right: 0.5rem;
+  font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding-bottom: 0.15rem;
+  padding-left: 0.5rem;
+  padding-right: 0.75rem;
   z-index: 1;
   background: var(--color-primary-2);
   border-right: 0.01rem solid var(--color-primary-2);
-  text-shadow: 0 0 0.8rem;
+  text-shadow: 0 0 0.65rem;
   display: inline-block;
+}
+
+h1 {
+  font-size: 1.45rem;
+  line-height: 2.1rem;
+  margin: 0;
+}
+
+h1.heading--with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-right: 1.25rem;
+}
+
+h1.heading--with-icon .icon {
+  font-size: 1.35rem !important;
+  line-height: 1;
 }
 
 h5 {

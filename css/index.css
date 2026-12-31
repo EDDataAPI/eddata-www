@@ -22,6 +22,7 @@
 @import url('components/tabs.css');
 @import url('components/navigation-bar.css');
 @import url('components/trading.css');
+@import url('components/ed-ui.css');
 
 @import url('responsive/desktop.css');
 @import url('responsive/mobile.css');
