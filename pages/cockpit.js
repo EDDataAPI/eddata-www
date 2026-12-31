@@ -1,5 +1,6 @@
 import { useEffect, useContext } from 'react'
 import Head from 'next/head'
+import Link from 'next/link'
 import Layout from 'components/layout'
 import { NavigationContext } from 'lib/context'
 
@@ -38,7 +39,7 @@ function CockpitPage() {
       { name: 'Home', path: '/', icon: 'icarus-terminal-home' },
       { name: 'EDData Cockpit', path: '/cockpit', icon: 'icarus-terminal-ship' }
     ])
-  }, [])
+  }, [setNavigationPath])
 
   return (
     <Layout
@@ -48,78 +49,63 @@ function CockpitPage() {
       <Head>
         <link rel='canonical' href='https://eddata.app/cockpit' />
       </Head>
-      <div
-        className='fx__fade-in scrollable'
-        style={{ padding: '1rem 1.5rem 3rem 1.5rem', maxWidth: '1100px' }}
-      >
-        <div className='heading--with-underline'>
-          <h1 className='heading--with-icon'>
-            <i className='icon icarus-terminal-ship' />
-            EDData Cockpit (Windows Desktop &amp; Second-Screen HUD)
-          </h1>
+      <div className='ed-page fx__fade-in scrollable'>
+        <div className='ed-page__header'>
+          <div className='heading--with-underline' style={{ marginBottom: 0 }}>
+            <h1 className='heading--with-icon'>
+              <i className='icon icarus-terminal-ship' />
+              EDData Cockpit
+            </h1>
+          </div>
+          <p className='ed-page__subtitle'>
+            Lightweight Pure-Rust Windows companion app &amp; second-screen HUD
+            with live Elite Dangerous journal monitoring.
+          </p>
         </div>
 
-        <p style={{ fontSize: '1.1rem', lineHeight: 1.6 }}>
-          <strong>EDData Cockpit</strong> is my lightweight, open-source
-          Pure-Rust companion app for <strong>Elite Dangerous</strong>. It
-          watches your local game journals in real time and combines the classic
-          tactical HUD with live <strong>api.eddata.app</strong> trade, mining,
-          colonisation, and station telemetry.
-        </p>
-
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.75rem',
-            margin: '1.25rem 0 2rem 0'
-          }}
-        >
-          <a
-            href='https://github.com/EDDataAPI/eddata-cockpit/releases/latest'
-            target='_blank'
-            rel='noreferrer'
-            className='button button--large'
-            style={{ padding: '0.6rem 1.25rem' }}
-          >
-            Download Latest Release (Windows x64)
-          </a>
-          <a
-            href='https://github.com/EDDataAPI/eddata-cockpit'
-            target='_blank'
-            rel='noreferrer'
-            className='button'
-            style={{ padding: '0.6rem 1.25rem' }}
-          >
-            View Source on GitHub
-          </a>
-        </div>
-
-        <div className='heading--with-underline'>
-          <h2 className='text-uppercase'>Key Features</h2>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-            gap: '1rem',
-            marginTop: '1rem'
-          }}
-        >
-          {FEATURES.map(f => (
-            <div
-              key={f.title}
-              style={{
-                padding: '1rem',
-                border: '1px solid var(--color-primary-dark)',
-                background: 'rgba(255, 113, 0, 0.04)'
-              }}
+        <div className='ed-panel'>
+          <p className='ed-card__body' style={{ marginBottom: '1rem' }}>
+            <strong>EDData Cockpit</strong> watches your local Elite Dangerous
+            journals in real time and combines the classic tactical HUD with
+            live <strong>api.eddata.app</strong> trade, mining, colonisation,
+            and station telemetry.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+            <a
+              href='https://github.com/EDDataAPI/eddata-cockpit/releases/latest'
+              target='_blank'
+              rel='noreferrer'
+              className='button'
             >
-              <h3 className='text-primary' style={{ marginTop: 0 }}>
-                {f.title}
-              </h3>
-              <p style={{ marginBottom: 0 }}>{f.text}</p>
+              Download Latest Release (Windows x64)
+            </a>
+            <a
+              href='https://github.com/EDDataAPI/eddata-cockpit'
+              target='_blank'
+              rel='noreferrer'
+              className='button'
+            >
+              View Source on GitHub
+            </a>
+            <Link href='/about' className='button'>
+              Back to About
+            </Link>
+          </div>
+        </div>
+
+        <div className='ed-section-header'>
+          <h2 className='ed-section-title'>Key Features</h2>
+        </div>
+
+        <div className='ed-card-grid'>
+          {FEATURES.map(f => (
+            <div key={f.title} className='ed-card'>
+              <div>
+                <h3 className='ed-card__title'>{f.title}</h3>
+                <p className='ed-card__body' style={{ marginTop: '0.5rem' }}>
+                  {f.text}
+                </p>
+              </div>
             </div>
           ))}
         </div>

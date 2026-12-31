@@ -475,6 +475,15 @@ function Header() {
             <i className='icon icarus-terminal-ship' />
           </button>
         </Link>
+        <Link href='/discord' className='--no-hover is-hidden-mobile'>
+          <button
+            aria-label='Discord Bot'
+            title='EDData Discord Bot'
+            className='button'
+          >
+            <i className='icon icarus-terminal-notifications' />
+          </button>
+        </Link>
         <Link href='/status' className='--no-hover is-hidden-mobile'>
           <button
             aria-label='System Status'
@@ -571,6 +580,12 @@ function Header() {
             <i className='icon icarus-terminal-settings' />
             Settings
           </button>
+          <Link href='/discord' className='--no-hover'>
+            <button aria-label='Discord Bot' className='header__menu-item'>
+              <i className='icon icarus-terminal-notifications' />
+              Discord Bot
+            </button>
+          </Link>
           <Link href='/about' className='--no-hover'>
             <button aria-label='About' className='header__menu-item'>
               <i className='icon icarus-terminal-info' />

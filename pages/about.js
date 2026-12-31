@@ -8,6 +8,7 @@ const AboutPage = () => {
   const [, setNavigationPath] = useContext(NavigationContext)
   useEffect(() => {
     setNavigationPath([
+      { name: 'Home', path: '/', icon: 'icarus-terminal-home' },
       { name: 'About EDData', path: '/about', icon: 'icarus-terminal-info' }
     ])
   }, [setNavigationPath])
@@ -19,11 +20,7 @@ const AboutPage = () => {
       <Head>
         <link rel='canonical' href='https://eddata.app/about' />
       </Head>
-      <div className='fx__fade-in'>
-        <div className='clear'>
-          <About />
-        </div>
-      </div>
+      <About />
     </Layout>
   )
 }

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.7.1) — Dedicated Discord Bot Page & Clean About Redesign
+- Added dedicated **`/discord`** page (`pages/discord.js`) with KPI summary, feature highlight cards, category filter tabs (`Trading`, `Mining & Systems`, `Ships & Services`, `Setup & Status`), live command search, and header navigation link.
+- Completely redesigned **`/about`** (`components/about.js`, `pages/about.js`) into a clean, uncluttered HUD card layout (version KPI strip, 3 ecosystem cards linking to `/cockpit`, `/discord`, and `/api-docs`, structured link tiles, and compact legal/attribution panel) — removing the overloaded inline 16-command Discord table.
+- Aligned **`/cockpit`** (`pages/cockpit.js`) with the shared `.ed-page` / `.ed-card-grid` HUD layout.
+
 ### Changed (1.7.0) — Global Typography Overhaul, Shipyard & Mining Redesign, Security Hardening
 - **Global Typography & Layout Scale:** Normalized desktop root font size (`14px`–`16px` instead of `20px`–`24px`) in `css/responsive/desktop.css` and separated `Jura` display headings/labels from a clean readable sans-serif body/table font (`Inter` / system UI with normal weight & `tabular-nums`) in `css/elements/index.css` so pages, tables, and forms are no longer cramped.
 - **Shipyard & Outfitting (`/shipyard`):** Replaced the native white `<datalist>` popup (which exposed raw internal EDDN IDs like `empire_eagle` / `python_nx`) with a custom dark-HUD `SearchableSelect` combobox (`components/searchable-select.js`) backed by a complete Elite Dangerous ship & module catalog (`lib/shipyard-catalog.js`) showing proper in-game ship names, manufacturers, landing pad sizes, roles, quick-pick popular ship pills, KPI summary cards, and copy-on-click system names.
