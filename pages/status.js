@@ -145,14 +145,7 @@ export default function StatusPage() {
         <link rel='canonical' href='https://eddata.app/status' />
       </Head>
 
-      <div
-        className='fx__fade-in scrollable'
-        style={{
-          padding: '1rem 1.5rem 4rem 1.5rem',
-          width: '100%',
-          boxSizing: 'border-box'
-        }}
-      >
+      <div className='ed-page fx__fade-in scrollable'>
         <div
           style={{
             display: 'flex',

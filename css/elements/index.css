@@ -120,6 +120,10 @@ h1.heading--with-icon {
   padding-right: 1.25rem;
 }
 
+h1.heading--with-icon:after {
+  display: none;
+}
+
 h1.heading--with-icon .icon {
   font-size: 1.35rem !important;
   line-height: 1;

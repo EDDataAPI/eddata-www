@@ -18,27 +18,36 @@
 
 /* Fleet Carrier Docking Access Badges */
 .access-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.25rem;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 3px;
+  font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.85rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .access-badge.access-all {
-  background: var(--color-positive);
-  color: var(--color-primary-1);
+  background: rgba(137, 255, 82, 0.14);
+  color: var(--color-positive);
+  border-color: rgba(137, 255, 82, 0.35);
 }
 
 .access-badge.access-squadronFriends {
-  background: var(--color-warning);
-  color: var(--color-primary-1);
+  background: rgba(254, 212, 114, 0.14);
+  color: var(--color-warning);
+  border-color: rgba(254, 212, 114, 0.35);
 }
 
 .access-badge.access-none {
-  background: var(--color-negative);
-  color: var(--color-primary-1);
+  background: rgba(255, 60, 60, 0.14);
+  color: #ff8585;
+  border-color: rgba(255, 60, 60, 0.38);
 }
 
 /* Commodity Ticker Widget (Compact Hot Trades Grid) */

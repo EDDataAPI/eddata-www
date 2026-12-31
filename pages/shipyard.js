@@ -14,6 +14,16 @@ import {
   resolveShipOrModuleQuery
 } from 'lib/shipyard-catalog'
 
+function formatStationType(raw) {
+  if (!raw) {
+    return '—'
+  }
+  return String(raw)
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/_/g, ' ')
+    .trim()
+}
+
 function formatPad(size) {
   if (size === 3) {
     return { label: 'L', className: 'ed-badge--pad-l' }
@@ -475,7 +485,7 @@ function ShipyardPage() {
                                   <CopyOnClick copyValue={r.systemName} />
                                 </span>
                               </td>
-                              <td>{r.stationType || '—'}</td>
+                              <td>{formatStationType(r.stationType)}</td>
                               <td style={{ textAlign: 'center' }}>
                                 <span className={`ed-badge ${pad.className}`}>
                                   {pad.label}

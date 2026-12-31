@@ -156,21 +156,49 @@ function Header() {
         return
       }
       const ticker = await res.json()
-      if (!Array.isArray(ticker)) {
-        console.warn('Commodity news response is not an array')
+      const items = Array.isArray(ticker)
+        ? ticker
+        : Array.isArray(ticker?.hotTrades)
+          ? ticker.hotTrades
+          : []
+      if (items.length === 0) {
         return
       }
       const latestCommodityData = await getCommoditiesWithPricing()
 
       const newTickerItems = []
-      ticker.forEach((item, _i) => {
+      items.forEach((item, _i) => {
+        const rawSymbol = (item.commodityName || item.commodity || '')
+          .toLowerCase()
+          .trim()
+        if (!rawSymbol) {
+          return
+        }
         const metadataForCommodity = latestCommodityData.find(
-          el => el.symbol.toLowerCase() === item.commodityName.toLowerCase()
+          el => el.symbol.toLowerCase() === rawSymbol
         )
-        if (metadataForCommodity) {
+        const displayName =
+          metadataForCommodity?.name ||
+          commodities?.[rawSymbol]?.name ||
+          rawSymbol
+        if (item.marketId) {
           newTickerItems.push({
-            ...metadataForCommodity,
-            ...item
+            ...(metadataForCommodity || {}),
+            ...item,
+            commodityName: rawSymbol,
+            displayName
+          })
+        } else if (item.buy && item.sell) {
+          newTickerItems.push({
+            isHotTrade: true,
+            commodityName: rawSymbol,
+            displayName,
+            buyPrice: item.buy.price || 0,
+            sellPrice: item.sell.price || 0,
+            profit: item.profit || 0,
+            profitPercent: item.profitPercent || 0,
+            stock: item.buy.stock || 0,
+            demand: item.sell.demand || 0
           })
         }
       })
@@ -602,6 +630,17 @@ function Header() {
       </div>
 
       <div className='news-ticker'>
+        <a
+          href='https://donate.goover.dev'
+          target='_blank'
+          rel='noopener noreferrer'
+          className='news-ticker__donate --no-hover'
+          title='Support EDData (donate.goover.dev)'
+          aria-label='Support EDData'
+        >
+          <i className='icon icarus-terminal-star' />
+          <span>Donate</span>
+        </a>
         <div className='news-ticker__clock'>
           {dateTime !== undefined && (
             <div className='fx__fade-in'>
@@ -619,117 +658,79 @@ function Header() {
             key={`news-ticker-${i}`}
             className={`news-ticker__ticker news-ticker__ticker--${i}`}
           >
-            {newsTicker.map(item => (
-              <span
-                key={`ticker_${i}_${item.marketId}_${item.commodityName}`}
-                className='news-ticker__ticker-item'
-                onClick={() =>
-                  router.push(
-                    `/commodity/${item.commodityName}/${item.demandBracket === 3 ? 'importers' : 'exporters'}?location=${encodeURIComponent(item.systemAddress)}&maxDistance=1`
-                  )
-                }
-              >
-                <i
-                  className={`icarus-terminal-cargo-${item.demandBracket > item.stockBracket ? 'sell' : 'buy'} muted`}
-                  style={{
-                    position: 'absolute',
-                    left: '-2.25rem',
-                    fontSize: '2rem',
-                    lineHeight: '2rem'
-                  }}
-                />
-                <span className='muted'>
-                  {item.stationName}, {item.systemName}
+            {newsTicker.map((item, idx) =>
+              item.isHotTrade ? (
+                <span
+                  key={`ticker_${i}_hot_${item.commodityName}_${idx}`}
+                  className='news-ticker__ticker-item news-ticker__ticker-item--compact'
+                  onClick={() =>
+                    router.push(`/commodity/${item.commodityName}`)
+                  }
+                >
+                  <span style={{ color: 'var(--color-info)', fontWeight: 700 }}>
+                    {item.displayName}
+                  </span>
+                  <span style={{ marginLeft: '0.5rem', opacity: 0.8 }}>
+                    {item.buyPrice.toLocaleString()} →{' '}
+                    {item.sellPrice.toLocaleString()} CR
+                  </span>
+                  <span
+                    className='commodity__price text-positive'
+                    style={{ marginLeft: '0.5rem' }}
+                  >
+                    +{item.profit.toLocaleString()} CR/T
+                  </span>
                 </span>
-                <br />
-                {item.demandBracket > item.stockBracket
-                  ? 'Buying'
-                  : 'Selling'}{' '}
-                <span style={{ color: 'var(--color-primary--lighter)' }}>
-                  {commodities?.[item.commodityName]?.name ??
-                    item.commodityName}
-                </span>
-                <span className='news-ticker__ticker-item-price'>
-                  {item.demandBracket > item.stockBracket ? (
-                    <>
-                      {item.demand === 0 ? (
-                        ''
-                      ) : (
-                        <>{item.demand.toLocaleString()} T</>
-                      )}
-                      <br />
-                      {item.sellPrice.toLocaleString()} CR/T
-                    </>
-                  ) : (
-                    <>
-                      {item.stock.toLocaleString()} T<br />
-                      {item.buyPrice.toLocaleString()} CR/T
-                    </>
-                  )}
-                </span>
-                <span className='news-ticker__ticker-item-price-difference'>
-                  {item.avgSellPrice !== 0 && item.demandBracket === 3 && (
-                    <>
-                      {item.sellPrice > item.avgSellPrice && (
-                        <small className='muted'>Avg profit</small>
-                      )}
-                      {item.sellPrice < item.avgSellPrice && (
-                        <small className='muted'>Avg Loss</small>
-                      )}
-                    </>
-                  )}
-                  {item.avgBuyPrice !== 0 && item.stockBracket === 3 && (
-                    <>
-                      {item.buyPrice > item.avgBuyPrice && (
-                        <small className='muted'>Avg Loss</small>
-                      )}
-                      {item.buyPrice < item.avgBuyPrice && (
-                        <small className='muted'>Avg profit</small>
-                      )}
-                    </>
-                  )}
+              ) : (
+                <span
+                  key={`ticker_${i}_${item.marketId}_${item.commodityName}`}
+                  className='news-ticker__ticker-item'
+                  onClick={() =>
+                    router.push(
+                      `/commodity/${item.commodityName}/${item.demandBracket === 3 ? 'importers' : 'exporters'}?location=${encodeURIComponent(item.systemAddress)}&maxDistance=1`
+                    )
+                  }
+                >
+                  <i
+                    className={`icarus-terminal-cargo-${item.demandBracket > item.stockBracket ? 'sell' : 'buy'} muted`}
+                    style={{
+                      position: 'absolute',
+                      left: '-2.25rem',
+                      fontSize: '2rem',
+                      lineHeight: '2rem'
+                    }}
+                  />
+                  <span className='muted'>
+                    {item.stationName}, {item.systemName}
+                  </span>
                   <br />
-                  {item.demandBracket === 3 && item.avgSellPrice !== 0 && (
-                    <>
-                      {item.sellPrice > item.avgSellPrice && (
-                        <small className='commodity__price text-positive '>
-                          +
-                          {(
-                            item.sellPrice - item.avgSellPrice
-                          ).toLocaleString()}{' '}
-                          CR/T
-                        </small>
-                      )}
-                      {item.sellPrice < item.avgSellPrice && (
-                        <small className='commodity__price text-negative'>
-                          -
-                          {(
-                            item.avgSellPrice - item.sellPrice
-                          ).toLocaleString()}{' '}
-                          CR/T
-                        </small>
-                      )}
-                    </>
-                  )}
-                  {item.stockBracket === 3 && item.avgBuyPrice !== 0 && (
-                    <>
-                      {item.buyPrice > item.avgBuyPrice && (
-                        <small className='commodity__price text-negative'>
-                          -{(item.buyPrice - item.avgBuyPrice).toLocaleString()}{' '}
-                          CR/T
-                        </small>
-                      )}
-                      {item.buyPrice < item.avgBuyPrice && (
-                        <small className='commodity__price text-positive'>
-                          +{(item.avgBuyPrice - item.buyPrice).toLocaleString()}{' '}
-                          CR/T
-                        </small>
-                      )}
-                    </>
-                  )}
+                  {item.demandBracket > item.stockBracket
+                    ? 'Buying'
+                    : 'Selling'}{' '}
+                  <span style={{ color: 'var(--color-primary--lighter)' }}>
+                    {item.displayName}
+                  </span>
+                  <span className='news-ticker__ticker-item-price'>
+                    {item.demandBracket > item.stockBracket ? (
+                      <>
+                        {item.demand === 0 ? (
+                          ''
+                        ) : (
+                          <>{item.demand.toLocaleString()} T</>
+                        )}
+                        <br />
+                        {item.sellPrice.toLocaleString()} CR/T
+                      </>
+                    ) : (
+                      <>
+                        {item.stock.toLocaleString()} T<br />
+                        {item.buyPrice.toLocaleString()} CR/T
+                      </>
+                    )}
+                  </span>
                 </span>
-              </span>
-            ))}
+              )
+            )}
           </span>
         ))}
       </div>

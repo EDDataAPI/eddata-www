@@ -36,13 +36,13 @@
   },
   "Metals": {
     "description": "Metals are malleable and ductile substances that are important to the manufacture of everything from electronics to ship hulls.",
-    "producedBy": ["Extration", "Refinery"],
-    "whereToFind": "Metals can be purchased in extration and refinery systems, or mined from suitable asteroids belts or planetary rings."
+    "producedBy": ["Extraction", "Refinery"],
+    "whereToFind": "Metals can be purchased in extraction and refinery systems, or mined from suitable asteroids belts or planetary rings."
   },
   "Minerals": {
     "description": "Minerals are chemical compounds that are mined from naturally-occurring deposits and can be refined into other substances.",
-    "producedBy": ["Refinery", "Extration"],
-    "whereToFind": "Some minerals can be purchased in extration and refinery systems, some can only be mined from suitable asteroids."
+    "producedBy": ["Refinery", "Extraction"],
+    "whereToFind": "Some minerals can be purchased in extraction and refinery systems, some can only be mined from suitable asteroids."
   },
   "Salvage": {
     "description": "Salvage includes items that can be turned into Search and Rescue contacts in stations, as well as illegal goods and stolen cargo.",

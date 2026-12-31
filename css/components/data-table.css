@@ -70,13 +70,10 @@
   font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
   white-space: nowrap;
-  background: transparent;
-  background: var(--color-table-background);
   background: linear-gradient(to bottom, transparent, var(--color-primary-2));
 }
 
 .data-table td {
-  background: #222;
   background: var(--color-table-background);
   font-size: 0.92rem;
   overflow: hidden;

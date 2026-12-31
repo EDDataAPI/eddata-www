@@ -8,18 +8,31 @@
 
 .home__news-headline-image {
   position: relative;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black calc(100% - 10rem),
+    transparent
+  );
   mask-image: linear-gradient(
     to bottom,
     transparent,
     black calc(100% - 10rem),
     transparent
   );
+  -webkit-mask-size:
+    100% 100%,
+    0 100%;
   mask-size:
     100% 100%,
     0 100%;
+  -webkit-mask-position:
+    0 0,
+    100% 0;
   mask-position:
     0 0,
     100% 0;
+  -webkit-mask-repeat: no-repeat, no-repeat;
   mask-repeat: no-repeat, no-repeat;
   object-fit: cover;
   height: 100%;
@@ -63,6 +76,15 @@
 
 .home__sign-in-placeholder {
   padding: 1rem;
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black 5rem,
+      black calc(100% - 5rem),
+      transparent
+    ),
+    linear-gradient(black, black);
   mask-image:
     linear-gradient(
       to bottom,
@@ -72,12 +94,19 @@
       transparent
     ),
     linear-gradient(black, black);
+  -webkit-mask-size:
+    100% 100%,
+    0 100%;
   mask-size:
     100% 100%,
     0 100%;
+  -webkit-mask-position:
+    0 0,
+    100% 0;
   mask-position:
     0 0,
     100% 0;
+  -webkit-mask-repeat: no-repeat, no-repeat;
   mask-repeat: no-repeat, no-repeat;
   background-image: repeating-linear-gradient(
     45deg,

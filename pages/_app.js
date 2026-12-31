@@ -156,17 +156,6 @@ export default function App({ Component, pageProps }) {
             </div>
             <Header />
             <Component {...pageProps} />
-            <a
-              href='https://donate.goover.dev'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='ed-donate-fab --no-hover'
-              title='Support EDData (donate.goover.dev)'
-              aria-label='Support EDData'
-            >
-              <i className='icon icarus-terminal-star' />
-              <span>Donate</span>
-            </a>
           </DialogContext>
         </NavigationContext>
       </div>

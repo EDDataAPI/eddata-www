@@ -6,12 +6,23 @@ import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 import commodities from 'lib/commodities/commodities'
 
+const EXTRA_COMMODITY_NAMES = {
+  periclasedunite: 'Periclase Dunite',
+  diamond: 'Low Temperature Diamonds',
+  lowtemperaturediamond: 'Low Temperature Diamonds',
+  opal: 'Void Opals'
+}
+
 function formatCommodityName(slug) {
   if (!slug) {
     return 'Unknown'
   }
   const key = slug.toLowerCase()
-  return commodities?.[key]?.name || slug
+  return (
+    commodities?.[key]?.name ||
+    EXTRA_COMMODITY_NAMES[key] ||
+    key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  )
 }
 
 function Trading() {

@@ -81,8 +81,18 @@ function Downloads() {
       <Head>
         <link rel='canonical' href='https://eddata.app/downloads' />
       </Head>
-      <div className='fx__fade-in'>
-        <p>You can download the source code and data for EDData.</p>
+      <div className='ed-page fx__fade-in scrollable'>
+        <div className='ed-page__header'>
+          <div className='heading--with-underline' style={{ marginBottom: 0 }}>
+            <h1 className='heading--with-icon'>
+              <i className='icon icarus-terminal-download' />
+              Downloads &amp; Source Code
+            </h1>
+          </div>
+          <p className='ed-page__subtitle'>
+            Open-source EDData repositories and live SQLite database statistics.
+          </p>
+        </div>
         <p>
           <Link href='/about'>About this software</Link>.
         </p>

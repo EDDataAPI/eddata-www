@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (1.8.6) — Full-Site 4-Eyes Audit & Polish
+- **Bottom News Ticker (`components/header.js`, `css/components/news-ticker.css`):** Fixed `updateTicker()` to parse the live `{ hotTrades: [...] }` payload from `/v2/news/commodities` so market spreads scroll live in the footer bar again.
+- **Zero-Overlap Donate Button (`components/header.js`, `pages/_app.js`):** Docked the **Donate** button cleanly inside the bottom news-ticker bar right next to the clock so it is always visible without overlapping `/api-docs` `TRY IT` buttons or the Home right sidebar.
+- **Page Heading Icon Glitch (`css/elements/index.css`):** Removed the pale-peach `h1.heading--with-icon:after` triangle that clashed with page title icons.
+- **Fleet Carriers & Raw IDs (`css/components/trading.css`, `lib/shipyard-catalog.js`, `pages/shipyard.js`, `pages/trading.js`):** Restyled Fleet Carrier docking badges to match the translucent HUD badge palette, added `Anaconda Mk II` (`anacondamkii`) ship metadata, formatted PascalCase station types (`Stronghold Carrier`, `Crater Outpost`), and formatted raw commodity slugs (`Periclase Dunite`, `Low Temperature Diamonds`).
+- **Layout & Typos (`pages/downloads.js`, `pages/status.js`, `lib/commodities/commodity-categories.json`, `css/home.css`):** Wrapped `/downloads` and `/status` in `.ed-page` for consistent side margins, fixed the `"Extration"` → `"Extraction"` typo, and resolved all remaining CSS compatibility warnings (`-webkit-mask-*` in `css/home.css`, duplicate rules in `header.css`/`data-table.css`/`index.css`).
+
 ### Changed (1.8.5) — Home Commander Sidebar & Header Logo Polish
 - Redesigned the Home left sidebar (`components/cmdr.js`) into two crisp `.ed-panel` HUD cards: a compact **Commander Card** (with `Profile →` link, credits, system + copy button, active ship, and carrier) and a compact **Nearest Services Card** (replacing the oversized legacy gradient table headers).
 - Added clean left/right/bottom margins to the 3-column Home layout (`css/home.css`) so the Commander sidebar, Hot Trades, and right sidebar never touch the frame edges or overlap the floating Donate button.
