@@ -7,6 +7,7 @@ import { reportWebVitals } from 'lib/web-vitals'
 import 'css/index.css'
 import 'public/fonts/icarus-terminal/icarus-terminal.css'
 import { playLoadingSound } from 'lib/sounds'
+import { fetchAccountPreferences } from 'lib/preferences'
 
 // Lazy load Header component for better performance
 // Using ssr: false to prevent hydration errors with localStorage-dependent theme
@@ -81,6 +82,7 @@ export default function App({ Component, pageProps }) {
   useEffect(() => {
     document.body.addEventListener('click', handleOnClick, { passive: true })
     applyThemeSettings()
+    fetchAccountPreferences()
 
     return () => {
       document.body.removeEventListener('click', handleOnClick)

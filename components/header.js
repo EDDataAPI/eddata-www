@@ -6,10 +6,9 @@ import {
   listOfCommoditiesAsArray
 } from 'lib/commodities'
 import commodities from 'lib/commodities/commodities'
-import { NavigationContext, DialogContext } from 'lib/context'
+import { NavigationContext } from 'lib/context'
 import { API_BASE_URL } from 'lib/consts'
 import { eliteDateTime } from 'lib/utils/dates'
-import ThemeSettings from 'components/theme-settings'
 
 function Header() {
   const router = useRouter()
@@ -25,7 +24,6 @@ function Header() {
   const [searchResultsVisible, setSearchResultsVisible] = useState(false)
   const [menuVisible, setMenuVisible] = useState(false)
   const [dateTime, setDateTime] = useState()
-  const [, setDialog] = useContext(DialogContext)
 
   const toggleMenu = () => setMenuVisible(!menuVisible)
 
@@ -314,13 +312,8 @@ function Header() {
     }
   }, [])
 
-  const showThemeSettings = () =>
-    setDialog({
-      title: 'Settings',
-      contents: <ThemeSettings />,
-      visible: true,
-      backdrop: false
-    })
+  const isActive = path =>
+    path === '/' ? router.pathname === '/' : router.pathname.startsWith(path)
 
   return (
     <header>
@@ -444,7 +437,11 @@ function Header() {
           </div>
         </div>
         <Link href='/' className='--no-hover'>
-          <button aria-label='Home' title='Home' className='button'>
+          <button
+            aria-label='Home'
+            title='Home'
+            className={`button ${isActive('/') ? '--active' : ''}`}
+          >
             <i className='icon icarus-terminal-home' />
           </button>
         </Link>
@@ -452,7 +449,7 @@ function Header() {
           <button
             aria-label='Commodities'
             title='Commodities'
-            className='button'
+            className={`button ${isActive('/commodit') ? '--active' : ''}`}
           >
             <i className='icon icarus-terminal-cargo' />
           </button>
@@ -461,7 +458,7 @@ function Header() {
           <button
             aria-label='Mining Hotspots'
             title='Mining Hotspot Finder'
-            className='button'
+            className={`button ${isActive('/mining') ? '--active' : ''}`}
           >
             <i className='icon icarus-terminal-planet-ringed' />
           </button>
@@ -470,66 +467,38 @@ function Header() {
           <button
             aria-label='Shipyard & Outfitting'
             title='Shipyard & Outfitting Finder'
-            className='button'
+            className={`button ${isActive('/shipyard') ? '--active' : ''}`}
           >
             <i className='icon icarus-terminal-ship' />
-          </button>
-        </Link>
-        <Link href='/discord' className='--no-hover is-hidden-mobile'>
-          <button
-            aria-label='Discord Bot'
-            title='EDData Discord Bot'
-            className='button'
-          >
-            <i className='icon icarus-terminal-notifications' />
           </button>
         </Link>
         <Link href='/status' className='--no-hover is-hidden-mobile'>
           <button
             aria-label='System Status'
             title='System Status'
-            className='button'
+            className={`button ${isActive('/status') ? '--active' : ''}`}
           >
             <i className='icon icarus-terminal-signal' />
           </button>
         </Link>
-        <Link href='/api-docs' className='--no-hover is-hidden-mobile'>
-          <button
-            aria-label='API Documentation'
-            title='API Documentation'
-            className='button'
-          >
-            <i className='icon icarus-terminal-table-inspector' />
-          </button>
-        </Link>
         <Link href='/about' className='--no-hover is-hidden-mobile'>
-          <button aria-label='About' title='About EDData' className='button'>
+          <button
+            aria-label='About'
+            title='About EDData'
+            className={`button ${isActive('/about') ? '--active' : ''}`}
+          >
             <i className='icon icarus-terminal-info' />
           </button>
         </Link>
-        <a
-          href='https://donate.goover.dev'
-          target='_blank'
-          rel='noopener noreferrer'
-          className='--no-hover is-hidden-mobile'
-        >
+        <Link href='/profile' className='--no-hover is-hidden-mobile'>
           <button
-            aria-label='Donate'
-            title='Support EDData (donate.goover.dev)'
-            className='button'
-            style={{ color: 'var(--color-info, #0dd3ff)' }}
+            aria-label='Commander Profile & Settings'
+            title='Commander Profile & Settings'
+            className={`button ${isActive('/profile') ? '--active' : ''}`}
           >
-            <i className='icon icarus-terminal-star' />
+            <i className='icon icarus-terminal-engineer' />
           </button>
-        </a>
-        <button
-          aria-label='Settings'
-          title='Settings'
-          className='button --no-hover is-hidden-mobile'
-          onClick={showThemeSettings}
-        >
-          <i className='icon icarus-terminal-settings' />
-        </button>
+        </Link>
         <button
           aria-label='Toggle Fullscreen'
           title='Toggle Fullscreen'
@@ -554,6 +523,15 @@ function Header() {
           className='header__menu is-visible-mobile'
           style={{ visibility: menuVisible ? 'visible' : 'hidden' }}
         >
+          <Link href='/profile' className='--no-hover'>
+            <button
+              aria-label='Profile & Settings'
+              className='header__menu-item'
+            >
+              <i className='icon icarus-terminal-engineer' />
+              Profile &amp; Settings
+            </button>
+          </Link>
           <Link href='/commodities' className='--no-hover'>
             <button aria-label='Commodities' className='header__menu-item'>
               <i className='icon icarus-terminal-cargo' />
@@ -572,14 +550,6 @@ function Header() {
               Shipyard
             </button>
           </Link>
-          <button
-            aria-label='Settings'
-            className='header__menu-item'
-            onClick={showThemeSettings}
-          >
-            <i className='icon icarus-terminal-settings' />
-            Settings
-          </button>
           <Link href='/discord' className='--no-hover'>
             <button aria-label='Discord Bot' className='header__menu-item'>
               <i className='icon icarus-terminal-notifications' />

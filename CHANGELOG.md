@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (1.8.0) — Commander Profile & Synced Settings, Cleaner Header & Centered Side Margins
+- **Commander Profile & Settings (`/profile`):** Added dedicated profile page (`pages/profile.js`) with live Frontier Commander overview (CMDR name, credits, current system, active ship with human-readable name, Fleet Carrier), 2-column synced settings (default reference system, preferred pad size, Fleet Carrier toggle, sound effects), curated 1-click HUD theme presets (*Classic Amber*, *Imperial Cyan*, *Federation Blue*, *Alliance Emerald*, *Crimson Tactical*) plus optional collapsible custom color fine-tuning, and Frontier cache/sign-out controls.
+- **Account Preference Sync (`lib/preferences.js`, `pages/_app.js`):** Automatically syncs saved preferences with `eddata-auth` (`GET/PUT /auth/preferences`) when signed in, with seamless `localStorage` fallback.
+- **Header Cleanup (`components/header.js`):** Removed cluttered Discord, API Docs, Donate, and floating color-picker Settings icons from the top bar; replaced them with a single clean **Commander Profile & Settings** (`/profile`) icon and active-route highlighting.
+- **Consistent Side Margins (`css/components/ed-ui.css`, `css/layout.css`):** Constrained `.ed-page` to `max-width: 1200px` with responsive horizontal padding and added side breathing room to `.layout__content` so pages never stretch edge-to-edge.
+
 ### Added (1.7.1) — Dedicated Discord Bot Page & Clean About Redesign
 - Added dedicated **`/discord`** page (`pages/discord.js`) with KPI summary, feature highlight cards, category filter tabs (`Trading`, `Mining & Systems`, `Ships & Services`, `Setup & Status`), live command search, and header navigation link.
 - Completely redesigned **`/about`** (`components/about.js`, `pages/about.js`) into a clean, uncluttered HUD card layout (version KPI strip, 3 ecosystem cards linking to `/cockpit`, `/discord`, and `/api-docs`, structured link tiles, and compact legal/attribution panel) — removing the overloaded inline 16-command Discord table.
