@@ -19,7 +19,6 @@ function Home() {
   const [stats, setStats] = useState()
   const [version, setVersion] = useState()
   const [commodityTicker, setCommodityTicker] = useState()
-  const [refreshing, setRefreshing] = useState(false)
 
   const loadStats = async () => {
     try {
@@ -28,29 +27,6 @@ function Home() {
       setStats(stats)
     } catch (e) {
       console.error(e)
-    }
-  }
-
-  const handleRefreshStats = async () => {
-    setRefreshing(true)
-
-    try {
-      // Request stats info from API
-      const refreshRes = await fetch(`${API_BASE_URL}/v2/refresh-stats`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      })
-
-      if (refreshRes.ok) {
-        // Just reload the current stats
-        await loadStats()
-      } else {
-        console.error('Failed to get stats info:', refreshRes.status)
-      }
-    } catch (e) {
-      console.error('Error getting stats info:', e)
-    } finally {
-      setRefreshing(false)
     }
   }
 
@@ -361,33 +337,18 @@ function Home() {
               className='muted'
               style={{
                 textAlign: 'center',
-                fontSize: '0.85rem',
-                marginTop: '0.5rem'
+                fontSize: '0.82rem',
+                marginTop: '0.5rem',
+                marginBottom: '1rem'
               }}
             >
               Last updated: {new Date(stats.timestamp).toLocaleString()}
+              <br />
+              <small style={{ opacity: 0.75 }}>
+                Updated automatically every hour
+              </small>
             </p>
           )}
-          <button
-            onClick={handleRefreshStats}
-            disabled={refreshing}
-            className='button'
-            style={{
-              textAlign: 'center',
-              display: 'block',
-              margin: '.5rem auto',
-              width: 'fit-content',
-              cursor: refreshing ? 'wait' : 'pointer',
-              opacity: refreshing ? 0.6 : 1
-            }}
-            title='Refresh statistics'
-          >
-            <i
-              className={`icon icarus-terminal-refresh ${refreshing ? 'spinning' : ''}`}
-              style={{ marginRight: '.5rem' }}
-            />
-            {refreshing ? 'Refreshing...' : 'Refresh Stats'}
-          </button>
 
           {/* <div className='heading--with-underline' style={{ marginTop: '1rem' }}>
             <h2 className='heading--with-icon text-uppercase' style={{ fontSize: '1rem' }}>

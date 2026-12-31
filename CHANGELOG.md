@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.8.7)
+- Removed the admin-only `REFRESH STATS` button on the Home page (`pages/index.js`, which always returned `401 Unauthorized` for public visitors) and replaced it with a clear *"Updated automatically every hour"* note under the timestamp.
+
 ### Fixed (1.8.6) — Full-Site 4-Eyes Audit & Polish
 - **Bottom News Ticker (`components/header.js`, `css/components/news-ticker.css`):** Fixed `updateTicker()` to parse the live `{ hotTrades: [...] }` payload from `/v2/news/commodities` so market spreads scroll live in the footer bar again.
 - **Zero-Overlap Donate Button (`components/header.js`, `pages/_app.js`):** Docked the **Donate** button cleanly inside the bottom news-ticker bar right next to the clock so it is always visible without overlapping `/api-docs` `TRY IT` buttons or the Home right sidebar.
