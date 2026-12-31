@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed (1.9.1)
-- Resolved remaining VS Code CSS lint warnings: removed ignored `margin-bottom` on table cells in `css/components/data-table.css`, removed redundant `display: inline-block` with `float: left` & `border-color` after `border: none` in `css/components/header.css`, and replaced vendor-prefixed `@supports (-moz-appearance: none)` with `@supports (scrollbar-color: auto)` in `css/index.css`.
+- Resolved all remaining Microsoft Edge Tools `compat-api/css` warnings: removed unguarded `* { scrollbar-width: auto !important; }` in `css/index.css` (kept inside `@supports (scrollbar-width: auto)`), replaced `100dvh` with `100vh` in `css/components/header.css`, and replaced `text-wrap: pretty` and `:nth-child(... of .rc-table-row)` in `css/components/data-table.css`.
 
 ### Security & Fixed (1.9.0) — Deep Audit Hardening, Crash & Memory Leak Fixes
 - **CRITICAL `/api/metrics` Auth Bypass Fix (`pages/api/metrics.js`):** Stopped trusting spoofable `X-Forwarded-For` headers; now strictly rejects proxied requests and verifies direct private/loopback `req.socket.remoteAddress`.

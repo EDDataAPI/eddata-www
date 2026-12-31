@@ -5,7 +5,6 @@
 
 .data-table th,
 .data-table td {
-  text-wrap: pretty;
   overflow: hidden;
   padding: 0.6rem 0.8rem;
   line-height: 1.4;
@@ -266,24 +265,24 @@ table.data-table--compact > tbody > tr > td,
   opacity: 0.5;
 }
 
-table.data-table--striped > tbody > tr:nth-child(odd of .rc-table-row) > td,
+table.data-table--striped > tbody > tr.rc-table-row:nth-child(odd) > td,
 .data-table--striped
   > .rc-table-container
   > .rc-table-content
   > table
   > tbody
-  > tr:nth-child(odd of .rc-table-row)
+  > tr.rc-table-row:nth-child(odd)
   > td {
   background: var(--color-table-row);
 }
 
-table.data-table--striped > tbody > tr:nth-child(even of .rc-table-row) > td,
+table.data-table--striped > tbody > tr.rc-table-row:nth-child(even) > td,
 .data-table--striped
   > .rc-table-container
   > .rc-table-content
   > table
   > tbody
-  > tr:nth-child(even of .rc-table-row)
+  > tr.rc-table-row:nth-child(even)
   > td {
   background: var(--color-table-row-alt);
 }

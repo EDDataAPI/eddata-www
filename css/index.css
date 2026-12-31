@@ -57,18 +57,13 @@ body {
   background: var(--color-layout-background);
 }
 
-/* Einfache Scrollbar-Lösung */
-* {
-  scrollbar-width: auto !important;
-}
-
 /* Scrollbar-Sichtbarkeit für alle scrollbaren Elemente */
 .scrollable {
   overflow-y: auto;
   overflow-x: hidden;
 }
 
-@supports (scrollbar-color: auto) {
+@supports (scrollbar-width: auto) {
   /* For Firefox */
   body,
   .scrollable {
