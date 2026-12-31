@@ -1,12 +1,13 @@
-import { useState, useEffect, Fragment } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { getCsrfToken } from 'lib/auth'
 import { getCmdrInfo } from 'lib/cmdr'
 import hexToAscii from 'lib/utils/hex-to-ascii'
 import StationIcon from 'components/station-icon'
+import CopyOnClick from 'components/copy-on-click'
+import { formatShipName } from 'lib/shipyard-catalog'
 import { API_BASE_URL, SIGN_IN_URL, SIGN_OUT_URL } from 'lib/consts'
 import { loadCache, saveCache, deleteCache } from 'lib/cache'
-import { timeBetweenTimestamps } from 'lib/utils/dates'
 
 const SERVICE_STATION_TYPES = [
   'Coriolis',
@@ -20,6 +21,28 @@ const SERVICE_STATION_TYPES = [
   'CraterOutpost'
 ]
 
+function pickBestStation(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    return null
+  }
+  const standard = list.filter(s =>
+    SERVICE_STATION_TYPES.includes(s.stationType)
+  )
+  const inSystem = standard.find(s => s.distance === 0)
+  if (inSystem) {
+    return { station: inSystem, inSystem: true }
+  }
+  const nearby = standard.find(s => s.distance > 0)
+  if (nearby) {
+    return { station: nearby, inSystem: false }
+  }
+  const carrier = list.find(s => s.stationType === 'FleetCarrier')
+  if (carrier) {
+    return { station: carrier, inSystem: carrier.distance === 0 }
+  }
+  return null
+}
+
 function Cmdr() {
   const [signedIn, setSignedIn] = useState()
   const [maintanceMode, setMaintanceMode] = useState()
@@ -31,6 +54,7 @@ function Cmdr() {
   const [nearestServices, setNearestServices] = useState(
     loadCache('cmdrNearestServices')
   )
+
   const updateNearestServices = async _cmdrProfile => {
     const [
       blackMarket,
@@ -72,7 +96,6 @@ function Cmdr() {
   }
 
   const updateCmdrProfile = async () => {
-    // Check if is signed in
     const _cmdrProfile = await getCmdrInfo('profile')
     const _signedIn = !!_cmdrProfile?.commander?.id
     setSignedIn(_signedIn)
@@ -99,366 +122,160 @@ function Cmdr() {
     })()
   }, [])
 
+  const currentSystem = cmdrProfile?.lastSystem?.name || ''
+  const activeShip = cmdrProfile?.ship?.name
+    ? formatShipName(cmdrProfile.ship.name)
+    : ''
+
   return (
     <div
-      className={`home__cmdr ${signedIn === true ? 'home__cmdr--signed-in' : 'home__cmdr--not-signed-in'}`}
+      className={`home__cmdr scrollable ${signedIn === true ? 'home__cmdr--signed-in' : 'home__cmdr--not-signed-in'}`}
     >
-      <div className='heading--with-underline is-hidden-desktop'>
-        <h2 className='text-uppercase'>CMDR</h2>
-      </div>
       <div className='fx__fade-in'>
-        {signedIn === true && (
+        {signedIn === true && cmdrProfile?.commander && (
           <>
-            {cmdrProfile?.commander && (
-              <div onClick={() => updateCmdrProfile()}>
-                {cmdrProfile?.commander?.name && (
-                  <p>
-                    CMDR {cmdrProfile.commander.name}
-                    <br />
-                    {cmdrProfile?.ship?.shipName &&
-                      cmdrProfile?.ship?.shipID && (
-                        <span className='text-uppercase muted'>
-                          {cmdrProfile.ship.shipName} |{' '}
-                          {cmdrProfile.ship.shipID}
-                        </span>
-                      )}
-                    {/* {Object.keys(cmdrProfile?.ships)?.length > 1 &&
-                      <small className='muted'>
-                        <br/>
-                        {Object.keys(cmdrProfile?.ships)?.length > 1 ? ` 1 of ${Object.keys(cmdrProfile?.ships)?.length} ships in fleet` : ''}
-                      </small>} */}
-                  </p>
-                )}
-                {cmdrProfile !== undefined && (
-                  <p>
-                    <small>Credit Balance</small>
-                    <br />
-                    <i
-                      className='icarus-terminal-credits'
-                      style={{
-                        float: 'left',
-                        marginRight: '.25rem',
-                        position: 'relative',
-                        top: '.15rem'
-                      }}
-                    />
-                    {cmdrProfile.commander.credits.toLocaleString()} CR
-                  </p>
-                )}
-                {cmdrProfile !== undefined && (
-                  <p>
-                    <small>Current Location</small>
-                    <br />
-                    <i
-                      className='icarus-terminal-location-filled'
-                      style={{
-                        float: 'left',
-                        position: 'relative',
-                        top: '.15rem'
-                      }}
-                    />
-                    <Link
-                      href={`/system/${cmdrProfile.lastSystem.name.replaceAll(' ', '_')}`}
-                    >
-                      {cmdrProfile.lastSystem.name}
-                    </Link>
-                  </p>
-                )}
+            <div className='ed-panel' style={{ padding: '0.9rem 1rem' }}>
+              <div
+                className='ed-panel__header'
+                style={{ marginBottom: '0.65rem', paddingBottom: '0.5rem' }}
+              >
+                <span className='ed-panel__title'>
+                  CMDR {cmdrProfile.commander.name}
+                </span>
+                <Link
+                  href='/profile'
+                  className='ed-pill'
+                  style={{ borderBottom: 'none', textDecoration: 'none' }}
+                >
+                  Profile →
+                </Link>
+              </div>
 
-                {cmdrFleetCarrier !== undefined && cmdrFleetCarrier?.name && (
-                  <p>
-                    <small>Fleet Carrier</small>
-                    <br />
-                    <span style={{ fontSize: '.85rem', lineHeight: '1.1rem' }}>
-                      <i
-                        className='icarus-terminal-fleet-carrier'
-                        style={{
-                          float: 'left',
-                          marginRight: '.25rem',
-                          position: 'relative',
-                          top: '.15rem'
-                        }}
-                      />
-                      {hexToAscii(cmdrFleetCarrier.name.vanityName)}{' '}
-                      {cmdrFleetCarrier.name.callsign}
-                      <br />
-                      <i
-                        className='icarus-terminal-star'
-                        style={{
-                          float: 'left',
-                          marginRight: '.25rem',
-                          position: 'relative',
-                          top: '.15rem'
-                        }}
-                      />
+              <div className='ed-cmdr-stats'>
+                <div className='ed-cmdr-row'>
+                  <span className='ed-cmdr-row__label'>Credits</span>
+                  <span
+                    className='ed-cmdr-row__value'
+                    style={{ color: 'var(--color-positive)' }}
+                  >
+                    {Number(
+                      cmdrProfile.commander.credits || 0
+                    ).toLocaleString()}{' '}
+                    CR
+                  </span>
+                </div>
+
+                {currentSystem && (
+                  <div className='ed-cmdr-row'>
+                    <span className='ed-cmdr-row__label'>System</span>
+                    <span className='ed-cmdr-row__value ed-copy-link'>
                       <Link
-                        href={`/system/${cmdrFleetCarrier.currentStarSystem.replaceAll(' ', '_')}`}
+                        href={`/system/${encodeURIComponent(currentSystem)}`}
                       >
-                        {cmdrFleetCarrier.currentStarSystem}
+                        {currentSystem}
                       </Link>
-                      <br />
-                      <i
-                        className='icarus-terminal-credits'
-                        style={{
-                          float: 'left',
-                          marginRight: '.25rem',
-                          position: 'relative',
-                          top: '.15rem'
-                        }}
-                      />
-                      {Number(cmdrFleetCarrier.balance).toLocaleString()} CR
-                      <br />
-                      <i
-                        className='icarus-terminal-cargo'
-                        style={{
-                          float: 'left',
-                          marginRight: '.25rem',
-                          position: 'relative',
-                          top: '.15rem'
-                        }}
-                      />
-                      {(
-                        25000 - cmdrFleetCarrier.capacity.freeSpace
-                      ).toLocaleString()}{' '}
-                      / {(25000).toLocaleString()} T<br />
+                      <CopyOnClick copyValue={currentSystem} />
                     </span>
-                  </p>
+                  </div>
                 )}
 
-                {nearestServices && (
-                  <div className='fx__fade-in nearby-services'>
-                    <div className='heading--with-underline'>
-                      <h3>Nearest services</h3>
-                    </div>
-                    <div className='rc-table data-table data-table--striped data-table--interactive data-table--animated'>
-                      <div className='rc-table-container'>
-                        <table>
-                          <tbody className='rc-table-tbody'>
-                            {Object.keys(nearestServices).map(service => (
-                              <Fragment key={`nearest_service_${service}`}>
-                                <tr>
-                                  <th className='text-left'>{service}</th>
-                                </tr>
-                                <tr>
-                                  <td
-                                    style={{
-                                      paddingBottom: '1rem',
-                                      paddingTop: 0
-                                    }}
-                                  >
-                                    {nearestServices[service]?.error ? (
-                                      <small
-                                        style={{
-                                          color: 'var(--color-text-dark)',
-                                          fontStyle: 'italic'
-                                        }}
-                                      >
-                                        {nearestServices[service].error}
-                                      </small>
-                                    ) : (
-                                      nearestServices[service]
-                                        ?.filter(s =>
-                                          SERVICE_STATION_TYPES.includes(
-                                            s.stationType
-                                          )
-                                        )
-                                        ?.filter(s => s.distance === 0)
-                                        ?.length > 0 && (
-                                        <small
-                                          style={{
-                                            display: 'block',
-                                            marginTop: '.5rem'
-                                          }}
-                                        >
-                                          Station in system
-                                        </small>
-                                      )
-                                    )}
-                                    {!nearestServices[service]?.error &&
-                                      nearestServices[service]
-                                        ?.filter(s =>
-                                          SERVICE_STATION_TYPES.includes(
-                                            s.stationType
-                                          )
-                                        )
-                                        ?.slice(0, 1)
-                                        ?.filter(s => s.distance === 0)
-                                        ?.map(station => (
-                                          <Fragment
-                                            key={`in_system_service_${service}_${station}`}
-                                          >
-                                            <p
-                                              style={{ margin: '.5rem 0 0 0' }}
-                                            >
-                                              <StationIcon station={station}>
-                                                {station.stationName}
-                                                {station.bodyName ? (
-                                                  <>
-                                                    <br />
-                                                    <span
-                                                      style={{
-                                                        fontSize: '.9rem'
-                                                      }}
-                                                    >
-                                                      {station.bodyName}
-                                                    </span>
-                                                  </>
-                                                ) : (
-                                                  ''
-                                                )}
-                                                <small className='text-no-transform'>
-                                                  {' '}
-                                                  {Math.round(
-                                                    station.distanceToArrival
-                                                  ).toLocaleString()}{' '}
-                                                  Ls
-                                                </small>
-                                              </StationIcon>
-                                            </p>
-                                          </Fragment>
-                                        ))}
-                                    {!nearestServices[service]?.error &&
-                                      nearestServices[service]
-                                        ?.filter(s =>
-                                          SERVICE_STATION_TYPES.includes(
-                                            s.stationType
-                                          )
-                                        )
-                                        .filter(s => s.distance > 0)?.length >
-                                        0 && (
-                                        <small
-                                          style={{
-                                            display: 'block',
-                                            marginTop: '.5rem'
-                                          }}
-                                        >
-                                          Next nearest station
-                                        </small>
-                                      )}
-                                    {!nearestServices[service]?.error &&
-                                      nearestServices[service]
-                                        ?.filter(s =>
-                                          SERVICE_STATION_TYPES.includes(
-                                            s.stationType
-                                          )
-                                        )
-                                        ?.filter(s => s.distance > 0)
-                                        ?.slice(0, 1)
-                                        ?.map(station => (
-                                          <Fragment
-                                            key={`nearest_service_${service}_${station.stationName}`}
-                                          >
-                                            <p
-                                              style={{ margin: '.5rem 0 0 0' }}
-                                            >
-                                              <StationIcon station={station}>
-                                                {station.stationName}
-                                                <br />
-                                                <Link
-                                                  style={{ fontSize: '.9rem' }}
-                                                  href={`/system/${station.systemAddress}`}
-                                                >
-                                                  {station.systemName}
-                                                </Link>
-                                                <small className='text-no-transform'>
-                                                  {' '}
-                                                  {station.distance.toLocaleString()}{' '}
-                                                  ly
-                                                </small>
-                                              </StationIcon>
-                                            </p>
-                                          </Fragment>
-                                        ))}
-                                    {!nearestServices[service]?.error &&
-                                      nearestServices[service]
-                                        ?.filter(
-                                          s => s.stationType !== 'FleetCarrier'
-                                        )
-                                        .filter(s => s.distance > 0)?.length ===
-                                        0 && (
-                                        <>
-                                          {nearestServices[service]?.filter(
-                                            s =>
-                                              s.stationType === 'FleetCarrier'
-                                          )?.length > 0 && (
-                                            <small
-                                              style={{
-                                                display: 'block',
-                                                marginTop: '.5rem'
-                                              }}
-                                            >
-                                              Nearest Carriers
-                                            </small>
-                                          )}
-                                          {nearestServices[service]
-                                            ?.filter(
-                                              s =>
-                                                s.stationType === 'FleetCarrier'
-                                            )
-                                            ?.sort((a, b) =>
-                                              b?.updatedAt?.localeCompare(
-                                                a?.updatedAt
-                                              )
-                                            )
-                                            ?.slice(0, 3)
-                                            ?.map(station => (
-                                              <Fragment
-                                                key={`nearest_service_${service}_${station.stationName}`}
-                                              >
-                                                <p
-                                                  style={{
-                                                    margin: '.5rem 0 0 0'
-                                                  }}
-                                                >
-                                                  <StationIcon
-                                                    station={station}
-                                                  >
-                                                    {station.stationName}
-                                                    <br />
-                                                    <Link
-                                                      style={{
-                                                        fontSize: '.9rem'
-                                                      }}
-                                                      href={`/system/${station.systemAddress}`}
-                                                    >
-                                                      {station.systemName}
-                                                    </Link>
-                                                    <small className='text-no-transform'>
-                                                      {' '}
-                                                      {station.distance.toLocaleString()}{' '}
-                                                      ly
-                                                    </small>
-                                                    <br />
-                                                    {station.updatedAt && (
-                                                      <small>
-                                                        {timeBetweenTimestamps(
-                                                          station.updatedAt
-                                                        )}{' '}
-                                                        ago
-                                                      </small>
-                                                    )}
-                                                  </StationIcon>
-                                                </p>
-                                              </Fragment>
-                                            ))}
-                                        </>
-                                      )}
-                                  </td>
-                                </tr>
-                              </Fragment>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
+                {activeShip && (
+                  <div className='ed-cmdr-row'>
+                    <span className='ed-cmdr-row__label'>Ship</span>
+                    <span className='ed-cmdr-row__value'>
+                      {activeShip}
+                      {cmdrProfile?.ship?.shipName
+                        ? ` (${cmdrProfile.ship.shipName})`
+                        : ''}
+                    </span>
+                  </div>
+                )}
+
+                {cmdrFleetCarrier?.name && (
+                  <div className='ed-cmdr-row'>
+                    <span className='ed-cmdr-row__label'>Carrier</span>
+                    <span className='ed-cmdr-row__value'>
+                      {hexToAscii(cmdrFleetCarrier.name.vanityName)}{' '}
+                      <span className='muted'>
+                        {cmdrFleetCarrier.name.callsign}
+                      </span>
+                    </span>
                   </div>
                 )}
               </div>
+            </div>
+
+            {nearestServices && (
+              <div className='ed-panel' style={{ padding: '0.9rem 1rem' }}>
+                <div
+                  className='ed-panel__header'
+                  style={{ marginBottom: '0.65rem', paddingBottom: '0.5rem' }}
+                >
+                  <span className='ed-panel__title'>Nearest Services</span>
+                  <button
+                    type='button'
+                    className='ed-pill'
+                    onClick={() => updateCmdrProfile()}
+                    title='Refresh Commander data'
+                  >
+                    ↻
+                  </button>
+                </div>
+
+                <div className='ed-service-list'>
+                  {Object.entries(nearestServices).map(([service, list]) => {
+                    const best = list?.error ? null : pickBestStation(list)
+                    return (
+                      <div key={service} className='ed-service-item'>
+                        <div className='ed-service-item__top'>
+                          <span className='ed-service-item__name'>
+                            {service}
+                          </span>
+                          {best ? (
+                            <span
+                              className={`ed-badge ${best.inSystem ? 'ed-badge--pristine' : 'ed-badge--muted'}`}
+                            >
+                              {best.inSystem
+                                ? `${Math.round(best.station.distanceToArrival || 0).toLocaleString()} Ls`
+                                : `${best.station.distance.toLocaleString()} Ly`}
+                            </span>
+                          ) : (
+                            <span className='ed-badge ed-badge--muted'>—</span>
+                          )}
+                        </div>
+                        {best ? (
+                          <div className='ed-service-item__station'>
+                            <StationIcon station={best.station}>
+                              <span>{best.station.stationName}</span>
+                            </StationIcon>
+                            {!best.inSystem && best.station.systemName && (
+                              <span className='ed-service-item__sys'>
+                                {' · '}
+                                <Link
+                                  href={`/system/${best.station.systemAddress || encodeURIComponent(best.station.systemName)}`}
+                                >
+                                  {best.station.systemName}
+                                </Link>
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className='ed-service-item__empty'>
+                            {list?.error || 'No nearby station'}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
             )}
+
             {csrfToken && (
-              <p className='text-center'>
-                <small
-                  style={{ paddingBottom: '1rem', cursor: 'pointer' }}
+              <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                <button
+                  type='button'
+                  className='ed-pill'
                   onClick={async () => {
                     try {
                       const response = await fetch(SIGN_OUT_URL, {
@@ -467,6 +284,7 @@ function Cmdr() {
                         credentials: 'include',
                         body: JSON.stringify({ csrfToken })
                       })
+                      clearCmdrCache()
                       if (response.redirected) {
                         window.location.href = response.url
                       } else {
@@ -478,71 +296,66 @@ function Cmdr() {
                     }
                   }}
                 >
-                  Sign out
-                </small>
-              </p>
-            )}
-          </>
-        )}
-        {signedIn === false && (
-          <>
-            {maintanceMode === true ? (
-              <div className='home__sign-in-placeholder'>
-                <p className='text-center'>
-                  <i
-                    style={{ fontSize: '3rem' }}
-                    className='icarus-terminal-warning muted'
-                  />
-                  <br />
-                  SYSTEM OFFLINE
-                </p>
-                <p className='text-center'>
-                  <small>
-                    Elite Dangerous servers are offline during sheduled weekly
-                    maintenance on Thursdays
-                  </small>
-                </p>
-                <p className='text-center'>
-                  For more information refer to the offical{' '}
-                  <a
-                    target='_blank'
-                    href='https://forums.frontier.co.uk/forums/elite-dangerous-news/'
-                    rel='noreferrer'
-                  >
-                    Elite Dangerous Forum
-                  </a>
-                </p>
-              </div>
-            ) : (
-              <div className='home__sign-in-placeholder'>
-                <p className='text-center' style={{ opacity: 0.5 }}>
-                  <i
-                    style={{ fontSize: '3rem' }}
-                    className='icarus-terminal-warning text-negative'
-                  />
-                  <br />
-                  <span className='text-negative text-uppercase'>
-                    Anonymous access
-                  </span>
-                </p>
-                <p className='text-center'>Sign in to access services</p>
-                <button
-                  className='button button--large'
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    padding: '.75rem .25rem',
-                    fontSize: '1.25rem'
-                  }}
-                  onClick={() => {
-                    window.location.href = SIGN_IN_URL
-                  }}
-                >
-                  Sign in
+                  Sign Out
                 </button>
               </div>
             )}
           </>
+        )}
+
+        {signedIn === false && (
+          <div className='ed-panel' style={{ padding: '1.15rem 1rem' }}>
+            {maintanceMode === true ? (
+              <>
+                <div className='ed-panel__header'>
+                  <span className='ed-panel__title'>System Offline</span>
+                  <span className='ed-badge ed-badge--hotspot-high'>
+                    HTTP 418
+                  </span>
+                </div>
+                <p
+                  className='ed-card__body'
+                  style={{ fontSize: '0.85rem', marginBottom: '0.75rem' }}
+                >
+                  Elite Dangerous servers are offline for scheduled weekly
+                  Thursday maintenance.
+                </p>
+                <a
+                  target='_blank'
+                  href='https://forums.frontier.co.uk/forums/elite-dangerous-news/'
+                  rel='noreferrer'
+                  className='button'
+                  style={{ width: '100%' }}
+                >
+                  Frontier News
+                </a>
+              </>
+            ) : (
+              <>
+                <div className='ed-panel__header'>
+                  <span className='ed-panel__title'>Commander Access</span>
+                  <span className='ed-badge ed-badge--muted'>Guest</span>
+                </div>
+                <p
+                  className='ed-card__body'
+                  style={{ fontSize: '0.85rem', marginBottom: '0.9rem' }}
+                >
+                  Sign in with Frontier to view your live location, ship,
+                  nearest services, and synced profile settings.
+                </p>
+                <button
+                  type='button'
+                  className='button'
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    window.location.href = SIGN_IN_URL
+                  }}
+                >
+                  Sign In with Frontier
+                </button>
+              </>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -552,21 +365,16 @@ function Cmdr() {
 async function getNearestService(systemName, service) {
   try {
     const url = `${API_BASE_URL}/v2/system/name/${systemName}/nearest/${service}?minLandingPadSize=3`
-    console.warn(`[CMDR] Fetching nearest service: ${url}`)
     const res = await fetch(url)
-    console.warn(`[CMDR] Response status: ${res.status}`)
     if (res.ok) {
       return await res.json()
-    } else {
-      console.warn(`Nearest service API error for ${service}: ${res.status}`)
-      return {
-        error: `Service temporarily unavailable (${res.status})`,
-        service
-      }
     }
-  } catch (e) {
-    console.error(`Nearest service fetch error for ${service}:`, e)
-    return { error: 'Service temporarily unavailable', service }
+    return {
+      error: `Unavailable (${res.status})`,
+      service
+    }
+  } catch {
+    return { error: 'Unavailable', service }
   }
 }
 

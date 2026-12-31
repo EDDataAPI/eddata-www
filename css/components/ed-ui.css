@@ -794,6 +794,92 @@
   letter-spacing: 0.04em;
 }
 
+/* Home Commander Sidebar Cards */
+.ed-cmdr-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ed-cmdr-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.ed-cmdr-row__label {
+  font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(240, 240, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.ed-cmdr-row__value {
+  color: var(--color-text-light);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ed-service-item {
+  padding: 0.45rem 0.6rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ed-service-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ed-service-item__name {
+  font-family: 'Jura', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary-6);
+}
+
+.ed-service-item__station {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--color-text-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ed-service-item__sys {
+  font-size: 0.8rem;
+  color: rgba(240, 240, 255, 0.68);
+}
+
+.ed-service-item__empty {
+  font-size: 0.78rem;
+  color: rgba(240, 240, 255, 0.45);
+  font-style: italic;
+}
+
 /* Floating Donate Button */
 .ed-donate-fab {
   position: fixed;

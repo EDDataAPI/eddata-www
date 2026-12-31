@@ -133,27 +133,34 @@
 
   .home__about {
     position: absolute;
-    top: -0.5rem;
-    right: 0;
+    top: 0.5rem;
+    right: 1rem;
     bottom: 0;
-    width: 25%;
-    padding-top: 1.5rem;
+    width: calc(25% - 1rem);
+    padding-top: 0.5rem;
+    padding-bottom: 4.5rem;
+    box-sizing: border-box;
   }
 
   .home__cmdr {
     position: absolute;
-    top: 0;
-    left: 0;
+    top: 0.5rem;
+    left: 1rem;
     bottom: 0;
-    width: 25%;
+    width: calc(25% - 1rem);
+    padding-top: 0.5rem;
+    padding-bottom: 4.5rem;
+    box-sizing: border-box;
   }
 
   .home__news-feed {
     position: absolute;
-    top: -0.5rem;
-    left: calc(25% + 1rem);
-    right: calc(25% + 1rem);
+    top: 0.5rem;
+    left: calc(25% + 1.25rem);
+    right: calc(25% + 1.25rem);
     bottom: 0;
+    padding-bottom: 4.5rem;
+    box-sizing: border-box;
   }
 
   .home__news-article-headline {

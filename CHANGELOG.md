@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (1.8.5) — Home Commander Sidebar & Header Logo Polish
+- Redesigned the Home left sidebar (`components/cmdr.js`) into two crisp `.ed-panel` HUD cards: a compact **Commander Card** (with `Profile →` link, credits, system + copy button, active ship, and carrier) and a compact **Nearest Services Card** (replacing the oversized legacy gradient table headers).
+- Added clean left/right/bottom margins to the 3-column Home layout (`css/home.css`) so the Commander sidebar, Hot Trades, and right sidebar never touch the frame edges or overlap the floating Donate button.
+- Adjusted `.header__logo h1 .icon` size and alignment in `css/components/header.css` so the wing emblem sits cleanly inside the `EDDATA` badge.
+
 ### Added (1.8.4) — Friendly Frontier Maintenance Auth Error Page
 - Redesigned `/auth/error` (`pages/auth/error.js`) with the `.ed-page` / `.ed-panel` HUD layout and dedicated **Elite Dangerous Server Maintenance (HTTP 418)** messaging for Frontier's weekly Thursday tick.
 
