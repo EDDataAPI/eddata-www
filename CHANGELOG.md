@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Updated `dotenv` to `^18.0.10` and refreshed transitive dependencies in `package-lock.json` (`npm audit` = 0 vulnerabilities).
+
 ### Fixed (1.9.1)
 - Resolved all remaining Microsoft Edge Tools `compat-api/css` warnings: removed unguarded `* { scrollbar-width: auto !important; }` in `css/index.css` (kept inside `@supports (scrollbar-width: auto)`), replaced `100dvh` with `100vh` in `css/components/header.css`, and replaced `text-wrap: pretty` and `:nth-child(... of .rc-table-row)` in `css/components/data-table.css`.
 
